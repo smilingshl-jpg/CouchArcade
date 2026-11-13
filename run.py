@@ -51,7 +51,10 @@ def main():
     parser.add_argument("--no-open", action="store_true", help="do not open the TV screen")
     parser.add_argument("--stay", action="store_true", help="do not close when nobody is connected")
     parser.add_argument("--speed", type=float, default=1.0, help="timer speed, for testing (0.1 = ten times faster)")
+    parser.add_argument("--home", help="folder for saved files, for testing (default: your user folder)")
     args = parser.parse_args()
+    if args.home:
+        os.environ["COUCH_ARCADE_HOME"] = args.home
 
     logging.basicConfig(filename=str(data_dir() / "couch-arcade.log"), level=logging.INFO,
                         format="%(asctime)s %(levelname)s %(message)s")

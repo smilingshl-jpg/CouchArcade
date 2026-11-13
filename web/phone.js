@@ -165,7 +165,7 @@ function joinScreen() {
   ];
 }
 
-function top(screen) {
+function topBar(screen) {
   return h('div', { class: 'p-top' },
     h('div', { class: 'p-label' }, screen.label || ''),
     state.remaining != null ? h('div', { class: 'p-time', id: 'ptime' }, '') : h('div', { class: 'p-me' }, face(state.me, 'sm'), state.me.name));
@@ -173,7 +173,7 @@ function top(screen) {
 
 function gameScreen() {
   const screen = state.screen || { type: 'wait', title: 'Look at the TV' };
-  const parts = [top(screen)];
+  const parts = [topBar(screen)];
   if (state.waiting) {
     parts.push(h('h2', { class: 'p-title' }, 'Waiting for players'),
       h('div', { class: 'wait-box' }, 'Some phones dropped off. The game carries on when they are back.'));
