@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SPLIT THE ROOM slideshow</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Rubik:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1780px; height: 920px; box-sizing: border-box; background: #0b0a12; color: #f4f1ea; font-family: Rubik, system-ui, sans-serif; padding: 36px 40px; display: flex; flex-direction: column; gap: 20px">
+  <div style="display: flex; align-items: center; gap: 8px; height: 52px">
+    <div style="font-family: Bungee, sans-serif; font-size: 22px; color: #ffbd4a; margin-right: 14px; white-space: nowrap">SPLIT THE ROOM</div>
+    <sc-for list="{{chips}}" as="c" hint-placeholder-count="8">
+      <button onClick="{{c.go}}" style="all: unset; cursor: pointer; border-radius: 10px; background: {{c.bg}}; color: {{c.fg}}; font-size: 13px; font-weight: 700; padding: 9px 11px; white-space: nowrap">{{c.label}}</button>
+    </sc-for>
+    <div style="flex-grow: 1"></div>
+    <div style="font-size: 14px; color: #b8b2c8; margin-right: 6px">Slide {{counter}}</div>
+    <button onClick="{{back}}" style="all: unset; cursor: pointer; border-radius: 12px; background: #3a3452; color: #f4f1ea; font-size: 15px; font-weight: 500; padding: 11px 18px">Back</button>
+    <button onClick="{{next}}" style="all: unset; cursor: pointer; border-radius: 12px; background: #ffbd4a; color: #14121f; font-size: 15px; font-weight: 700; padding: 11px 18px">Next slide</button>
+  </div>
+  <div style="display: flex; gap: 30px">
+    <div style="width: 1280px; height: 720px; flex-shrink: 0; box-sizing: border-box; border-radius: 18px; background: #14121f; padding: 38px 52px; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; justify-content: space-between; align-items: center; min-height: 58px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="font-size: 16px; font-weight: 700; letter-spacing: 1.5px; color: #b8b2c8">{{s.tag}}</div>
+          <div style="font-family: Bungee, sans-serif; font-size: 38px; line-height: 1.1; color: {{s.color}}">{{s.title}}</div>
+        </div>
+        <sc-if value="{{s.hasTimer}}" hint-placeholder-val="{{ true }}">
+          <div style="width: 62px; height: 62px; flex-shrink: 0; border-radius: 31px; border: 4px solid #ffbd4a; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-family: Bungee, sans-serif; font-size: 22px; color: #ffbd4a">{{s.timer}}</div>
+        </sc-if>
+      </div>
+      <sc-if value="{{s.hasBody}}" hint-placeholder-val="{{ true }}">
+        <div style="border-radius: 20px; background: #211d33; padding: 22px 34px; text-align: center">
+          <div style="font-size: 14px; font-weight: 700; letter-spacing: 1.5px; color: #5ad1c4; margin-bottom: 8px">{{s.bodyLabel}}</div>
+          <div style="font-size: 30px; font-weight: 700; line-height: 1.25">{{s.body}}</div>
+        </div>
+      </sc-if>
+      <sc-if value="{{s.hasCards}}" hint-placeholder-val="{{ true }}">
+        <div style="display: grid; grid-template-columns: {{s.cols}}; gap: 14px">
+          <sc-for list="{{cards}}" as="k" hint-placeholder-count="6">
+            <div style="box-sizing: border-box; border-radius: 16px; background: #211d33; border: 3px solid {{k.ring}}; padding: 14px 18px; display: flex; flex-direction: column; gap: 6px">
+              <div style="font-family: Bungee, sans-serif; font-size: 15px; color: {{k.color}}">{{k.label}}</div>
+              <div style="font-size: 21px; font-weight: 500; line-height: 1.3">{{k.text}}</div>
+              <div style="font-size: 14px; color: #d9d4e4">{{k.sub}}</div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{s.hasMeter}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 12px; padding: 8px 0">
+          <div style="display: flex; align-items: center; gap: 20px">
+            <div style="width: 120px; text-align: right; font-family: Bungee, sans-serif; font-size: 24px; color: #9db7ff">{{m.left}}</div>
+            <div style="position: relative; flex-grow: 1; height: 54px; border-radius: 27px; background: #211d33; border: 3px solid #3a3452; box-sizing: border-box">
+              <div style="position: absolute; left: 0; top: 0; bottom: 0; width: {{m.fillWidth}}; border-radius: 24px; background: #5ad1c4"></div>
+              <div style="position: absolute; top: 0; bottom: 0; left: {{m.zoneLeft}}; width: {{m.zoneWidth}}; background: {{m.zoneColor}}; opacity: 0.85"></div>
+              <sc-for list="{{m.markers}}" as="d" hint-placeholder-count="3">
+                <div style="position: absolute; top: 5px; left: {{d.left}}; width: 38px; height: 38px; border-radius: 19px; background: {{d.color}}; border: 3px solid #14121f; box-sizing: border-box; color: #14121f; font-family: Bungee, sans-serif; font-size: 14px; display: flex; align-items: center; justify-content: center">{{d.initial}}</div>
+              </sc-for>
+            </div>
+            <div style="width: 120px; font-family: Bungee, sans-serif; font-size: 24px; color: #ff9f7a">{{m.right}}</div>
+          </div>
+          <div style="text-align: center; font-size: 18px; color: #d9d4e4">{{m.caption}}</div>
+        </div>
+      </sc-if>
+      <div style="flex-grow: 1"></div>
+      <div style="font-size: 16px; color: #b8b2c8">{{s.footer}}</div>
+    </div>
+    <div style="width: 390px; height: 720px; flex-shrink: 0; box-sizing: border-box; border-radius: 34px; background: #14121f; border: 3px solid #3a3452; padding: 34px 22px 26px; display: flex; flex-direction: column; gap: 16px">
+      <div style="font-size: 13px; font-weight: 700; letter-spacing: 1.5px; color: #5ad1c4">PHONE · {{p.who}}</div>
+      <div style="font-size: 21px; font-weight: 700; line-height: 1.3">{{p.title}}</div>
+      <sc-if value="{{p.hasText}}" hint-placeholder-val="{{ true }}">
+        <div style="border-radius: 16px; background: #211d33; padding: 16px; font-size: 18px; line-height: 1.4">{{p.text}}</div>
+      </sc-if>
+      <sc-if value="{{p.hasSlider}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="position: relative; height: 34px; border-radius: 17px; background: #211d33; border: 2px solid #3a3452; box-sizing: border-box">
+            <div style="position: absolute; top: -3px; left: {{p.knob}}; width: 34px; height: 34px; border-radius: 17px; background: #ffbd4a; border: 3px solid #14121f; box-sizing: border-box"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #b8b2c8"><div>{{p.sliderLeft}}</div><div>{{p.sliderRight}}</div></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{p.hasInput}}" hint-placeholder-val="{{ false }}">
+        <div style="box-sizing: border-box; height: 96px; border-radius: 14px; border: 2px solid #3a3452; background: #211d33; color: #8f88a6; font-size: 17px; padding: 14px">{{p.input}}</div>
+      </sc-if>
+      <sc-if value="{{p.hasChoices}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <sc-for list="{{p.choices}}" as="o" hint-placeholder-count="4">
+            <div style="border-radius: 14px; background: #211d33; border: 2px solid #3a3452; padding: 12px 14px; font-size: 16px; font-weight: 500; line-height: 1.3">{{o.text}}</div>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{p.hasButton}}" hint-placeholder-val="{{ false }}">
+        <div style="text-align: center; border-radius: 14px; background: #ffbd4a; color: #14121f; font-family: Bungee, sans-serif; font-size: 18px; padding: 14px 0">{{p.button}}</div>
+      </sc-if>
+      <sc-if value="{{p.hasWait}}" hint-placeholder-val="{{ false }}">
+        <div style="border-radius: 16px; border: 2px dashed #3a3452; padding: 26px 16px; text-align: center; font-size: 16px; color: #b8b2c8">Nothing to tap. Eyes on the TV.</div>
+      </sc-if>
+      <div style="flex-grow: 1"></div>
+      <div style="font-size: 13px; line-height: 1.45; color: #b8b2c8">{{p.note}}</div>
+    </div>
+  </div>
+  <div style="font-size: 14px; color: #8f88a6">Left: the TV slide. Right: what phones show at the same moment. Click a step above or use Next slide.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1780,"height":920}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 0 }; }
+  renderVals() {
+    const SLIDES = [{"chip": "How to play", "tag": "SPLIT THE ROOM · ABOUT 10 MIN", "title": "HOW TO PLAY", "timer": "10", "cols": 3, "cards": [{"label": "1", "text": "Fill the blank in a tricky \"would you?\" scenario.", "color": "#ffbd4a"}, {"label": "2", "text": "Everyone votes Yes or No on each one.", "color": "#ffbd4a"}, {"label": "3", "text": "The closer the room splits to 50/50, the more you score.", "color": "#ffbd4a"}], "footer": "Shows for 10 seconds. Space on the PC skips it.", "phone": {"who": "EVERYONE", "wait": true, "title": "Get ready", "text": "The rules are on the TV."} }, {"chip": "Write", "tag": "ROUND 1 OF 2", "title": "FILL THE BLANK", "timer": "60", "cols": 6, "cards": [{"label": "Maya", "text": "Done", "sub": "", "color": "#ffbd4a"}, {"label": "Alex", "text": "Writing...", "sub": "", "color": "#5ad1c4"}, {"label": "Jordan", "text": "Done", "sub": "", "color": "#f28ab2"}, {"label": "Priya", "text": "Done", "sub": "", "color": "#9db7ff"}, {"label": "Leo", "text": "Writing...", "sub": "", "color": "#c6e27a"}, {"label": "Ana", "text": "Writing...", "sub": "", "color": "#ff9f7a"}], "footer": "Each player gets a different scenario.", "phone": {"who": "EVERYONE", "title": "Make it a hard choice", "text": "You get free pizza every day for life, but every time you eat it, ________", "input": "...what's the catch?", "button": "SEND", "note": "Too good or too bad and everyone votes the same way."} }, {"chip": "Scenario", "tag": "ROUND 1 · SCENARIO 1 OF 6", "title": "WOULD YOU?", "timer": "15", "bodyLabel": "MAYA'S SCENARIO", "body": "You get free pizza every day for life, but every time you eat it, your socks are slightly damp for an hour.", "footer": "5 voters. The writer does not vote on their own.", "phone": {"who": "VOTERS", "title": "Would you take the deal?", "text": "You get free pizza every day for life, but every time you eat it, your socks are slightly damp for an hour.", "choices": ["YES", "NO"]} }, {"chip": "Reveal", "tag": "ROUND 1 · SCENARIO 1 OF 6", "title": "ALMOST EVEN", "bodyLabel": "MAYA'S SCENARIO", "body": "You get free pizza every day for life, but every time you eat it, your socks are slightly damp for an hour.", "meter": {"left": "YES 3", "right": "NO 2", "fill": 60, "caption": "60 / 40 split · Maya scores 800 of a possible 1,000"}, "footer": "The bar splits, then the writer's points appear. Repeats for each scenario.", "phone": {"who": "MAYA", "title": "+800 points", "text": "The room split 3 to 2.", "wait": true} }, {"chip": "Scores", "tag": "AFTER ROUND 1", "title": "SCORES", "cols": 6, "cards": [{"label": "1st", "text": "Maya", "sub": "800 pts", "color": "#ffbd4a", "ring": "#ffbd4a"}, {"label": "2nd", "text": "Leo", "sub": "800 pts", "color": "#c6e27a"}, {"label": "3rd", "text": "Priya", "sub": "600 pts", "color": "#9db7ff"}, {"label": "4th", "text": "Ana", "sub": "400 pts", "color": "#ff9f7a"}, {"label": "5th", "text": "Jordan", "sub": "200 pts", "color": "#f28ab2"}, {"label": "6th", "text": "Alex", "sub": "0 pts", "color": "#5ad1c4"}], "footer": "Then round 2 with new scenarios.", "phone": {"who": "EVERYONE", "title": "Scores", "text": "You are 1st with 800 points.", "wait": true} }, {"chip": "Winner", "tag": "GAME OVER", "title": "LEO WINS", "cols": 6, "cards": [{"label": "1st", "text": "Leo", "sub": "1800 pts", "color": "#c6e27a", "ring": "#ffbd4a"}, {"label": "2nd", "text": "Maya", "sub": "1600 pts", "color": "#ffbd4a"}, {"label": "3rd", "text": "Priya", "sub": "1200 pts", "color": "#9db7ff"}, {"label": "4th", "text": "Ana", "sub": "1000 pts", "color": "#ff9f7a"}, {"label": "5th", "text": "Jordan", "sub": "600 pts", "color": "#f28ab2"}, {"label": "6th", "text": "Alex", "sub": "400 pts", "color": "#5ad1c4"}], "body": "+1 win for Leo on the Most Wins board", "bodyLabel": "LEADERBOARD", "footer": "PC: Play again or Back to games. A tie for first gives each tied player a win.", "phone": {"who": "EVERYONE", "title": "Game over", "text": "Leo wins. Your place and points show here.", "choices": ["Play again", "Back to games"], "note": "Only the first phone that joined gets these buttons."} }];
+    const n = SLIDES.length;
+    const i = this.state.i;
+    const raw = SLIDES[i];
+    const cards = (raw.cards || []).map((c) => ({ label: c.label || '', text: c.text || '', sub: c.sub || '', color: c.color || '#b8b2c8', ring: c.ring || '#211d33' }));
+    const mm = raw.meter || {};
+    const m = {
+      left: mm.left || '', right: mm.right || '', caption: mm.caption || '',
+      fillWidth: (mm.fill || 0) + '%',
+      zoneLeft: mm.zone ? mm.zone[0] + '%' : '0%', zoneWidth: mm.zone ? mm.zone[1] + '%' : '0%', zoneColor: mm.zone ? mm.zone[2] : '#5ad1c4',
+      markers: (mm.markers || []).map((k) => ({ left: 'calc(' + k[0] + '% - 19px)', initial: k[1], color: k[2] }))
+    };
+    const s = {
+      tag: raw.tag || '', title: raw.title || '', color: raw.color || '#ffbd4a',
+      hasTimer: !!raw.timer, timer: raw.timer || '',
+      hasBody: !!raw.body, body: raw.body || '', bodyLabel: raw.bodyLabel || '',
+      hasCards: cards.length > 0, cols: 'repeat(' + (raw.cols || Math.min(cards.length, 3) || 1) + ', minmax(0, 1fr))',
+      hasMeter: !!raw.meter, footer: raw.footer || ''
+    };
+    const ph = raw.phone || {};
+    const sl = ph.slider || {};
+    const p = {
+      who: ph.who || 'EVERYONE', title: ph.title || '',
+      hasText: !!ph.text, text: ph.text || '',
+      hasInput: !!ph.input, input: ph.input || '',
+      hasButton: !!ph.button, button: ph.button || '',
+      hasChoices: !!(ph.choices && ph.choices.length), choices: (ph.choices || []).map((t) => ({ text: t })),
+      hasSlider: !!ph.slider, sliderLeft: sl.left || '', sliderRight: sl.right || '', knob: 'calc(' + (sl.knob || 0) + '% - 17px)',
+      hasWait: !!ph.wait, note: ph.note || ''
+    };
+    const chips = SLIDES.map((x, k) => ({
+      label: (k + 1) + ' ' + x.chip,
+      bg: k === i ? '#ffbd4a' : '#211d33', fg: k === i ? '#14121f' : '#d9d4e4',
+      go: () => this.setState({ i: k })
+    }));
+    return {
+      s, p, m, cards, chips, counter: (i + 1) + ' of ' + n,
+      back: () => this.setState({ i: (i + n - 1) % n }),
+      next: () => this.setState({ i: (i + 1) % n })
+    };
+  }
+}
+</script>
+</body>
+</html>

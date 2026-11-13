@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Game cabinet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Rubik:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#ffbd4a}a:hover{color:#ffd68a}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; box-sizing: border-box; background: #14121f; color: #f4f1ea; font-family: Rubik, system-ui, sans-serif; padding: 34px 48px; display: flex; flex-direction: column; gap: 22px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div style="font-family: Bungee, sans-serif; font-size: 40px; letter-spacing: 1px; color: #ffbd4a">COUCH ARCADE</div>
+      <div style="font-size: 17px; color: #b8b2c8">Pick a game. Everyone joins on their phone.</div>
+    </div>
+    <div style="font-size: 15px; color: #b8b2c8">12 games · built in 2 waves</div>
+  </div>
+  <div style="display: flex; gap: 26px; flex-grow: 1; min-height: 0">
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 172px; gap: 14px; flex: 1 1 0; align-content: start">
+      <sc-for list="{{games}}" as="g" hint-placeholder-count="12">
+        <button onClick="{{g.pick}}" style="all: unset; cursor: pointer; box-sizing: border-box; border-radius: 16px; background: #211d33; border: 3px solid {{g.ring}}; padding: 14px; display: flex; flex-direction: column; justify-content: space-between">
+          <div style="width: 48px; height: 48px; border-radius: 12px; background: {{g.badge}}; color: #14121f; font-family: Bungee, sans-serif; font-size: 18px; display: flex; align-items: center; justify-content: center">{{g.mono}}</div>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <div style="font-family: Bungee, sans-serif; font-size: 16px; line-height: 1.15; color: #f4f1ea">{{g.name}}</div>
+            <div style="font-size: 13px; color: #b8b2c8">{{g.meta}}</div>
+            <div style="font-size: 12px; font-weight: 700; color: {{g.tagColor}}">{{g.tag}}</div>
+          </div>
+        </button>
+      </sc-for>
+    </div>
+    <div style="width: 340px; flex-shrink: 0; display: flex; flex-direction: column; gap: 14px">
+      <div style="border-radius: 20px; background: #211d33; padding: 18px 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline">
+          <div style="font-family: Bungee, sans-serif; font-size: 18px; color: #5ad1c4">MOST WINS</div>
+          <div style="font-size: 12px; color: #b8b2c8">23 games played</div>
+        </div>
+        <sc-for list="{{leaders}}" as="l" hint-placeholder-count="5">
+          <div style="display: flex; align-items: center; gap: 10px; height: 28px">
+            <div style="width: 18px; font-family: Bungee, sans-serif; font-size: 14px; color: {{l.rankColor}}">{{l.rank}}</div>
+            <div style="width: 24px; height: 24px; border-radius: 12px; background: {{l.color}}; color: #14121f; font-family: Bungee, sans-serif; font-size: 11px; display: flex; align-items: center; justify-content: center">{{l.initial}}</div>
+            <div style="flex-grow: 1; font-size: 15px; font-weight: 500">{{l.name}}</div>
+            <div style="font-family: Bungee, sans-serif; font-size: 15px; color: #f4f1ea">{{l.wins}}</div>
+            <div style="width: 30px; font-size: 12px; color: #b8b2c8">{{l.unit}}</div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="flex-grow: 1; border-radius: 20px; background: #211d33; padding: 20px 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+        <div style="font-size: 12px; font-weight: 700; letter-spacing: 1.5px; color: #b8b2c8">SELECTED · {{sel.meta}}</div>
+        <div style="font-family: Bungee, sans-serif; font-size: 24px; line-height: 1.15; color: #ffbd4a">{{sel.name}}</div>
+        <div style="font-size: 14px; line-height: 1.45; color: #f4f1ea">{{sel.pitch}}</div>
+        <div style="flex-grow: 1"></div>
+        <a href="{{sel.href}}" style="text-decoration: none; text-align: center; border-radius: 14px; background: #ffbd4a; color: #14121f; font-family: Bungee, sans-serif; font-size: 22px; padding: 13px 0">PLAY</a>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { picked: 'cb' }; }
+  renderVals() {
+    const list = [
+      { id: 'cb', mono: 'CB', name: 'Caption Battle', meta: '3–8 + audience', wave: 1, badge: '#ffbd4a', href: 'FlowCaption.dc.html',
+        pitch: 'Write the funniest answer to a silly prompt. Two answers go head to head and the room votes.' },
+      { id: 'oo', mono: 'OO', name: 'Odd One Out', meta: '4–10 players', wave: 1, badge: '#5ad1c4', href: 'FlowOdd.dc.html',
+        pitch: 'Everyone gets the same secret word, except one faker who has to bluff along. Give one-word clues, then vote the faker out.' },
+      { id: 'ws', mono: 'WS', name: 'Who Said It?', meta: '3–10 players', wave: 1, badge: '#f28ab2', href: 'FlowWho.dc.html',
+        pitch: 'Answer a question about yourself. Then guess which friend wrote each answer.' },
+      { id: 'ff', mono: 'FF', name: 'Fake Facts', meta: '3–8 + audience', wave: 1, badge: '#9db7ff', href: 'FlowFacts.dc.html',
+        pitch: 'A strange true fact with a blank. Write a fake answer that fools everyone, and find the real one.' },
+      { id: 'sr', mono: 'SR', name: 'Split the Room', meta: '3–16 players', wave: 1, badge: '#c6e27a', href: 'FlowSplit.dc.html',
+        pitch: 'Finish a "would you...?" so the room splits as close to 50/50 as you can.' },
+      { id: 'rp', mono: 'RP', name: 'Room Poll', meta: '4–16 players', wave: 1, badge: '#ff9f7a', href: 'FlowPoll.dc.html',
+        pitch: 'Everyone answers a secret yes/no. One player guesses what percent of the room said yes, and the rest bet higher or lower.' },
+      { id: 'sw', mono: 'SW', name: 'Same Wave', meta: '3–16 players', wave: 1, badge: '#7ad3ff', href: 'FlowWave.dc.html',
+        pitch: 'One player secretly sees a spot on a scale like Cold to Hot and gives a one-line clue. Everyone else tries to land on it.' },
+      { id: 'wf', mono: 'WF', name: 'Werewolf', meta: '6–16 players', wave: 2, badge: '#d3a6ff', href: 'Werewolf.dc.html',
+        pitch: 'Secret roles on every phone. Werewolves strike at night, the village hunts them by day. The PC is the narrator.' },
+      { id: 'ts', mono: 'TS', name: 'Traitor Ship', meta: '4–10 players', wave: 2, badge: '#7fe0a1', href: 'Lobby.dc.html',
+        pitch: 'Hidden traitors on a spaceship get slightly different questions. Spot them before the clock runs out.' },
+      { id: 'dq', mono: 'DQ', name: 'Deadly Quiz', meta: '3–8 players', wave: 2, badge: '#ff7a8a', href: 'Lobby.dc.html',
+        pitch: 'Trivia with a spooky host. Get it wrong and play a minigame to survive. Ghosts can still win.' },
+      { id: 'sc', mono: 'SC', name: 'Sketch Chain', meta: '4–10 players', wave: 2, badge: '#ffd166', href: 'Lobby.dc.html',
+        pitch: 'Like Gartic Phone: write a silly sentence, the next person draws it, the next describes the drawing. Every chain replays on the TV.' },
+      { id: 'aa', mono: 'AA', name: 'Art Auction', meta: '3–8 players', wave: 2, badge: '#ffa3d1', href: 'Lobby.dc.html',
+        pitch: 'Everyone draws two things, then the drawings are auctioned. You secretly know what a few are really worth. Richest player wins.' }
+    ];
+    const games = list.map((g) => ({
+      ...g,
+      tag: g.wave === 1 ? 'WAVE 1 · BUILD FIRST' : 'WAVE 2',
+      tagColor: g.wave === 1 ? '#5ad1c4' : '#d3a6ff',
+      ring: g.id === this.state.picked ? '#ffbd4a' : '#211d33',
+      pick: () => this.setState({ picked: g.id })
+    }));
+    const sel = list.find((g) => g.id === this.state.picked) || list[0];
+    const leaders = [['Priya', '#9db7ff', 7], ['Maya', '#ffbd4a', 5], ['Leo', '#c6e27a', 4], ['Jordan', '#f28ab2', 4], ['Alex', '#5ad1c4', 2]].map(([name, color, wins], i) => ({
+      name, color, wins, initial: name[0], rank: i + 1, unit: 'wins',
+      rankColor: i === 0 ? '#ffbd4a' : '#b8b2c8'
+    }));
+    return { games, sel, leaders };
+  }
+}
+</script>
+</body>
+</html>

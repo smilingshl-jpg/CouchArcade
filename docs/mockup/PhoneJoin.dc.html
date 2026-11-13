@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone join</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Rubik:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#ffbd4a}a:hover{color:#ffd68a}
+input::placeholder{color:#8f88a6}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #14121f; color: #f4f1ea; font-family: Rubik, system-ui, sans-serif; padding: 48px 24px 32px; display: flex; flex-direction: column; gap: 22px">
+  <div style="font-family: Bungee, sans-serif; font-size: 28px; color: #ffbd4a; text-align: center">COUCH ARCADE</div>
+  <div style="font-size: 16px; color: #b8b2c8; text-align: center">Room QBZK · Caption Battle</div>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <label for="nm" style="font-size: 15px; font-weight: 700">Your name</label>
+    <input id="nm" value="{{name}}" onInput="{{setName}}" maxlength="12" placeholder="Up to 12 letters" style="box-sizing: border-box; height: 56px; border-radius: 14px; border: 2px solid #3a3452; background: #211d33; color: #f4f1ea; font-size: 20px; padding: 0 16px; font-family: Rubik, sans-serif">
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 15px; font-weight: 700">Pick a colour</div>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap">
+      <sc-for list="{{swatches}}" as="s" hint-placeholder-count="8">
+        <button onClick="{{s.pick}}" aria-label="{{s.label}}" style="all: unset; cursor: pointer; width: 64px; height: 64px; box-sizing: border-box; border-radius: 32px; background: {{s.color}}; border: 4px solid {{s.ring}}"></button>
+      </sc-for>
+    </div>
+  </div>
+  <div style="flex-grow: 1"></div>
+  <a href="PhoneAnswer.dc.html" style="text-decoration: none; text-align: center; border-radius: 16px; background: #ffbd4a; color: #14121f; font-family: Bungee, sans-serif; font-size: 22px; padding: 18px 0">JOIN</a>
+  <div style="font-size: 13px; color: #b8b2c8; text-align: center; line-height: 1.5">If your phone locks, open the page again and you are put straight back in.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { name: 'Maya', pick: 0 }; }
+  renderVals() {
+    const colors = ['#ffbd4a', '#5ad1c4', '#f28ab2', '#9db7ff', '#c6e27a', '#ff9f7a', '#d3a6ff', '#7fe0a1'];
+    const swatches = colors.map((c, i) => ({
+      color: c, label: 'Colour ' + (i + 1),
+      ring: i === this.state.pick ? '#f4f1ea' : '#14121f',
+      pick: () => this.setState({ pick: i })
+    }));
+    return { swatches, name: this.state.name, setName: (e) => this.setState({ name: e.target.value }) };
+  }
+}
+</script>
+</body>
+</html>

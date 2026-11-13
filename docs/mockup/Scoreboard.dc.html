@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scores</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Rubik:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#ffbd4a}a:hover{color:#ffd68a}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; box-sizing: border-box; background: #14121f; color: #f4f1ea; font-family: Rubik, system-ui, sans-serif; padding: 40px 56px; display: flex; flex-direction: column; gap: 26px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div style="font-size: 16px; font-weight: 700; letter-spacing: 1.5px; color: #b8b2c8">AFTER ROUND 1</div>
+      <div style="font-family: Bungee, sans-serif; font-size: 40px; color: #ffbd4a">SCORES</div>
+    </div>
+    <div style="font-size: 17px; color: #d9d4e4">Next: Round 2, every vote counts double</div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 12px; flex-grow: 1">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+      <div style="display: flex; align-items: center; gap: 20px; height: 72px; border-radius: 16px; background: {{r.bg}}; padding: 0 24px">
+        <div style="width: 40px; font-family: Bungee, sans-serif; font-size: 24px; color: {{r.rankColor}}">{{r.rank}}</div>
+        <div style="width: 44px; height: 44px; border-radius: 22px; background: {{r.color}}; color: #14121f; font-family: Bungee, sans-serif; font-size: 18px; display: flex; align-items: center; justify-content: center">{{r.initial}}</div>
+        <div style="width: 180px; font-size: 22px; font-weight: 700">{{r.name}}</div>
+        <div style="flex-grow: 1; height: 16px; border-radius: 8px; background: #3a3452; overflow: hidden">
+          <div style="height: 16px; width: {{r.pct}}; background: {{r.color}}"></div>
+        </div>
+        <div style="width: 110px; text-align: right; font-family: Bungee, sans-serif; font-size: 24px">{{r.score}}</div>
+      </div>
+    </sc-for>
+  </div>
+  <div style="font-size: 15px; color: #b8b2c8">Final round: everyone answers one prompt, everyone votes for a favourite, 300 points a vote.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const raw = [
+      ['Priya', 1250, '#9db7ff'], ['Maya', 900, '#ffbd4a'], ['Jordan', 700, '#f28ab2'], ['Alex', 400, '#5ad1c4'], ['Leo', 150, '#c6e27a']
+    ];
+    const top = raw[0][1];
+    const rows = raw.map(([name, score, color], i) => ({
+      name, score, color, initial: name[0], rank: i + 1,
+      pct: Math.round((score / top) * 100) + '%',
+      bg: i === 0 ? '#2b2542' : '#211d33',
+      rankColor: i === 0 ? '#ffbd4a' : '#b8b2c8'
+    }));
+    return { rows };
+  }
+}
+</script>
+</body>
+</html>

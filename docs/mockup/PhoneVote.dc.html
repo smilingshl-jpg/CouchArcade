@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone vote</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Rubik:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#ffbd4a}a:hover{color:#ffd68a}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #14121f; color: #f4f1ea; font-family: Rubik, system-ui, sans-serif; padding: 40px 24px 32px; display: flex; flex-direction: column; gap: 20px">
+  <div style="font-size: 14px; font-weight: 700; letter-spacing: 1.5px; color: #b8b2c8">VOTE · FACE-OFF 3 OF 4</div>
+  <div style="font-size: 18px; font-weight: 700; line-height: 1.35">The worst thing to hear your dentist say while you're numb</div>
+  <div style="font-size: 14px; color: #b8b2c8">Look at the TV, then tap your favourite.</div>
+  <sc-for list="{{options}}" as="o" hint-placeholder-count="2">
+    <button onClick="{{o.pick}}" style="all: unset; cursor: pointer; box-sizing: border-box; min-height: 150px; border-radius: 20px; background: {{o.bg}}; border: 3px solid {{o.ring}}; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+      <div style="font-family: Bungee, sans-serif; font-size: 18px; color: {{o.accent}}">{{o.letter}}</div>
+      <div style="font-size: 19px; line-height: 1.35">{{o.text}}</div>
+    </button>
+  </sc-for>
+  <div style="flex-grow: 1"></div>
+  <div style="border-radius: 14px; background: #211d33; padding: 16px; font-size: 15px; text-align: center; color: {{doneColor}}">{{doneLine}}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { vote: null }; }
+  renderVals() {
+    const v = this.state.vote;
+    const options = [
+      { id: 'a', letter: 'A', text: '"Huh. I\'ve never seen one of those before."', accent: '#ffbd4a' },
+      { id: 'b', letter: 'B', text: '"Okay, who wants to hold the drill next?"', accent: '#5ad1c4' }
+    ].map((o) => ({
+      ...o,
+      bg: v === o.id ? '#2b2542' : '#211d33',
+      ring: v === o.id ? o.accent : '#211d33',
+      pick: () => this.setState({ vote: o.id })
+    }));
+    return {
+      options,
+      doneLine: v ? 'Vote locked in. You can change it until the timer ends.' : 'You did not write either answer, so you get a vote.',
+      doneColor: v ? '#5ad1c4' : '#b8b2c8'
+    };
+  }
+}
+</script>
+</body>
+</html>

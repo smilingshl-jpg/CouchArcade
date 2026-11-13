@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Caption Battle face-off</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Rubik:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#ffbd4a}a:hover{color:#ffd68a}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; box-sizing: border-box; background: #14121f; color: #f4f1ea; font-family: Rubik, system-ui, sans-serif; padding: 36px 56px; display: flex; flex-direction: column; gap: 26px">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <div style="font-size: 16px; font-weight: 700; letter-spacing: 1.5px; color: #b8b2c8">ROUND 1 · FACE-OFF 3 OF 4</div>
+    <div style="display: flex; align-items: center; gap: 10px">
+      <div style="font-size: 15px; color: #b8b2c8">{{timerLabel}}</div>
+      <div style="width: 58px; height: 58px; border-radius: 29px; border: 4px solid #ffbd4a; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-family: Bungee, sans-serif; font-size: 22px; color: #ffbd4a">{{seconds}}</div>
+    </div>
+  </div>
+  <div style="border-radius: 22px; background: #211d33; padding: 30px 40px; text-align: center">
+    <div style="font-size: 15px; font-weight: 700; letter-spacing: 1.5px; color: #5ad1c4; margin-bottom: 10px">THE PROMPT</div>
+    <div style="font-size: 38px; font-weight: 700; line-height: 1.25">The worst thing to hear your dentist say while you're numb</div>
+  </div>
+  <div style="display: flex; gap: 28px; align-items: stretch; flex-grow: 1">
+    <sc-for list="{{answers}}" as="a" hint-placeholder-count="2">
+      <div style="flex: 1 1 0; border-radius: 22px; background: #211d33; border: 3px solid {{a.ring}}; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+        <div style="font-family: Bungee, sans-serif; font-size: 20px; color: {{a.accent}}">{{a.letter}}</div>
+        <div style="font-size: 30px; font-weight: 500; line-height: 1.3; flex-grow: 1">{{a.text}}</div>
+        <sc-if value="{{revealed}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <div style="height: 14px; border-radius: 7px; background: #3a3452; overflow: hidden">
+              <div style="height: 14px; width: {{a.pct}}; background: {{a.accent}}"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 18px">
+              <div style="font-weight: 700">by {{a.author}}</div>
+              <div style="color: #d9d4e4">{{a.votes}} votes · +{{a.points}}</div>
+            </div>
+            <sc-if value="{{a.sweep}}" hint-placeholder-val="{{ false }}">
+              <div style="align-self: flex-start; border-radius: 10px; background: #ffbd4a; color: #14121f; font-family: Bungee, sans-serif; font-size: 16px; padding: 6px 12px">CLEAN SWEEP +250</div>
+            </sc-if>
+          </div>
+        </sc-if>
+        <sc-if value="{{hidden}}" hint-placeholder-val="{{ true }}">
+          <div style="font-size: 17px; color: #b8b2c8">Vote on your phone</div>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <div style="font-size: 15px; color: #b8b2c8">{{votedLine}}</div>
+    <div style="display: flex; gap: 12px">
+      <button onClick="{{toggle}}" style="all: unset; cursor: pointer; border-radius: 12px; background: #3a3452; color: #f4f1ea; font-size: 16px; font-weight: 500; padding: 12px 20px">{{toggleLabel}}</button>
+      <a href="Scoreboard.dc.html" style="text-decoration: none; border-radius: 12px; background: #ffbd4a; color: #14121f; font-size: 16px; font-weight: 700; padding: 12px 20px">Next</a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { revealed: false }; }
+  renderVals() {
+    const r = this.state.revealed;
+    const answers = [
+      { letter: 'A', text: '"Huh. I\'ve never seen one of those before."', author: 'Priya', votes: 4, points: 400, pct: '100%', accent: '#ffbd4a', sweep: true },
+      { letter: 'B', text: '"Okay, who wants to hold the drill next?"', author: 'Leo', votes: 0, points: 0, pct: '0%', accent: '#5ad1c4', sweep: false }
+    ].map((a) => ({ ...a, ring: r && a.votes > 0 ? a.accent : '#211d33', sweep: r && a.sweep }));
+    return {
+      answers, revealed: r, hidden: !r,
+      seconds: r ? '0' : '12',
+      timerLabel: r ? 'Votes are in' : 'Time to vote',
+      votedLine: r ? 'Priya takes it. 4 of 4 votes.' : '3 of 4 voters done · the two writers can\'t vote',
+      toggleLabel: r ? 'Mockup: hide result' : 'Mockup: show result',
+      toggle: () => this.setState({ revealed: !r })
+    };
+  }
+}
+</script>
+</body>
+</html>

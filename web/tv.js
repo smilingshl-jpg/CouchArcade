@@ -1,0 +1,242 @@
+// The TV screen. It asks the server what to show and draws it. All rules live on the server.
+
+const stage = document.getElementById('stage');
+let state = null;
+let version = 0;
+let lastSlide = -1;
+let timerEnds = null;       // performance.now() value when the slide timer hits 0
+let offlineSince = null;
+let confirmReset = false;
+
+function fit() {
+  const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+  stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
+}
+window.addEventListener('resize', fit);
+fit();
+
+async function host(cmd, extra) {
+  try {
+    const { data } = await postJSON('/api/host', { cmd, ...(extra || {}) });
+    if (data && data.error) flash(data.error);
+  } catch (e) { /* the poll loop shows the connection problem */ }
+}
+
+let flashText = '';
+let flashTimer = null;
+function flash(text) {
+  flashText = text;
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => { flashText = ''; render(); }, 4000);
+  render();
+}
+
+async function loop() {
+  for (;;) {
+    try {
+      const reply = await fetch(`/api/state?tv=1&v=${version}`, { cache: 'no-store' });
+      if (!reply.ok) throw new Error('bad reply');
+      state = await reply.json();
+      version = state.v;
+      offlineSince = null;
+      const slide = state.slide;
+      timerEnds = slide && slide.remaining != null && !state.paused && !state.waiting
+        ? performance.now() + slide.remaining * 1000 : null;
+      render();
+      if (state.closing) return;
+    } catch (e) {
+      if (offlineSince === null) offlineSince = Date.now();
+      render();
+      await sleep(1000);
+    }
+  }
+}
+
+// ------------------------------------------------------------------ screens
+function cabinet() {
+  const sel = state.games.find((g) => g.id === state.selected) || state.games[0];
+  const tiles = state.games.map((g) => h('button', {
+    class: 'tile' + (g.id === state.selected ? ' on' : '') + (g.ready ? '' : ' soon'),
+    onclick: () => host('select', { game: g.id }),
+    ondblclick: () => g.ready && host('lobby'),
+  },
+    h('div', { class: 'badge display', style: { background: g.badge } }, g.mono),
+    h('div', {},
+      h('div', { class: 'tile-name display' }, g.name),
+      h('div', { class: 'tile-meta' }, g.meta),
+      h('div', { class: 'tile-tag' }, g.ready ? 'READY' : 'COMING SOON'))));
+
+  const leaders = state.leaders.length
+    ? state.leaders.map((l, i) => h('div', { class: 'leader' },
+      h('div', { class: 'rank display' }, i + 1),
+      h('div', { class: 'grow' }, l.name),
+      h('div', { class: 'wins display' }, l.wins),
+      h('div', { class: 'small', style: { width: '30px' } }, l.wins === 1 ? 'win' : 'wins')))
+    : [h('div', { class: 'empty' }, 'No wins yet. Finish a game in first place to get on the board.')];
+
+  const here = state.players.filter((p) => p.on).length;
+  return h('div', { class: 'screen cab' },
+    h('div', { class: 'cab-head' },
+      h('div', {},
+        h('div', { class: 'brand display' }, 'COUCH ARCADE'),
+        h('div', { class: 'sub' }, 'Pick a game. Everyone joins on their phone.')),
+      h('div', { class: 'join-line' },
+        'Join on your phone: ', h('b', {}, state.join), h('br'),
+        here === 1 ? '1 player in' : `${here} players in`)),
+    h('div', { class: 'cab-body' },
+      h('div', { class: 'tiles' }, tiles),
+      h('div', { class: 'side' },
+        h('div', { class: 'card' },
+          h('div', { class: 'card-title' },
+            h('div', { class: 'display' }, 'MOST WINS'),
+            h('div', { class: 'small' }, `${state.games_played} game${state.games_played === 1 ? '' : 's'} played`)),
+          leaders),
+        h('div', { class: 'card grow' },
+          h('div', { class: 'sel-label' }, 'SELECTED · ' + sel.meta.toUpperCase()),
+          h('div', { class: 'sel-name display' }, sel.name),
+          h('div', { class: 'sel-pitch' }, sel.pitch),
+          h('div', { class: 'grow' }),
+          state.resume ? h('button', { class: 'ghost', onclick: () => host('resume') }, `Resume last game (${state.resume})`) : null,
+          sel.ready
+            ? h('button', { class: 'big-btn', onclick: () => host('lobby') }, 'PLAY')
+            : h('button', { class: 'big-btn', disabled: true }, 'Coming in a later update')),
+        h('div', { class: 'host-row' },
+          h('button', { class: 'ghost', onclick: () => host('quit') }, 'Quit'),
+          h('div', { class: 'grow' }),
+          confirmReset
+            ? [h('button', { class: 'ghost warn', onclick: () => { confirmReset = false; host('reset_leaderboard'); } }, 'Yes, clear wins'),
+              h('button', { class: 'ghost', onclick: () => { confirmReset = false; render(); } }, 'Cancel')]
+            : h('button', { class: 'ghost', onclick: () => { confirmReset = true; render(); } }, 'Reset leaderboard')))));
+}
+
+function lobby() {
+  const game = state.lobby.game;
+  const people = state.players;
+  const many = people.length > 8;
+  const total = Math.max(8, Math.min(16, people.length + (people.length % 4 ? 4 - (people.length % 4) : 0)));
+  const slots = [];
+  for (let i = 0; i < total; i++) {
+    const p = people[i];
+    slots.push(p
+      ? h('div', { class: 'slot' + (p.on ? '' : ' away') },
+        face(p), h('div', {}, p.name + (p.on ? '' : ' (away)')),
+        h('button', { class: 'kick', title: 'Remove ' + p.name, 'aria-label': 'Remove ' + p.name, onclick: () => host('kick', { id: p.id }) }, '✕'))
+      : h('div', { class: 'slot free' }, 'Waiting…'));
+  }
+  const here = people.filter((p) => p.on).length;
+  return h('div', { class: 'screen lobby' },
+    h('div', { class: 'lobby-head' },
+      h('div', { class: 'lobby-title display' }, game.name.toUpperCase()),
+      h('button', { class: 'ghost', onclick: () => host('back') }, 'Back to games')),
+    h('div', { class: 'lobby-body' },
+      h('div', { class: 'qr-card' },
+        h('h2', {}, 'Scan to join'),
+        h('div', { class: 'qr' }, h('img', { src: '/qr.svg?for=' + encodeURIComponent(state.join), alt: 'QR code to join the game' })),
+        h('div', { class: 'addr' }, 'or open ', h('b', {}, state.join), h('br'), 'on the same Wi-Fi as this PC'),
+        state.alts.length ? h('div', { class: 'small' }, 'Not working? Try ' + state.alts.join(' or ')) : null),
+      h('div', { class: 'players-col' },
+        h('div', { class: 'players-head' },
+          h('h2', {}, 'Players'),
+          h('div', { class: 'sub', style: { margin: 0 } }, `${here} in · need ${game.min} to start · up to ${game.max} play, the rest vote`)),
+        h('div', { class: 'slots' + (many ? ' many' : '') }, slots),
+        h('div', { class: 'grow' }),
+        h('div', { class: 'host-row' },
+          h('div', { class: 'grow sub', style: { margin: 0 } }, 'The first phone to join can also press Start.'),
+          h('button', { class: 'start', disabled: !state.lobby.can_start, onclick: () => host('start') }, 'START')))));
+}
+
+function slideScreen() {
+  const s = state.slide;
+  const fresh = s.id !== lastSlide;
+  lastSlide = s.id;
+  const cards = s.cards || [];
+  const cols = s.cols || Math.min(cards.length, 3) || 1;
+  const grid = h('div', {
+    class: 'cards' + (s.compact ? ' compact' : '') + (cols >= 5 ? ' tight' : ''),
+    style: { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` },
+  }, cards.map((c, i) => h('div', {
+    class: 'pcard' + (c.dim ? ' dim' : ''), vars: { '--i': i },
+    style: { borderColor: c.ring || '' },
+  },
+    c.label ? h('div', { class: 'lab', style: { color: c.color || '' } }, c.label) : null,
+    h('div', { class: 'txt' }, c.text || ''),
+    c.sub ? h('div', { class: 'sub2' }, c.sub) : null)));
+
+  const controls = s.final
+    ? [h('button', { class: 'ghost', onclick: () => host('menu') }, 'Back to games'),
+      h('button', { class: 'start', style: { fontSize: '18px', padding: '10px 22px' }, onclick: () => host('again') }, 'PLAY AGAIN')]
+    : [h('button', { class: 'ghost', onclick: () => host('pause') }, state.paused ? 'Resume (P)' : 'Pause (P)'),
+      h('button', { class: 'ghost', onclick: () => host('skip') }, 'Skip (Space)'),
+      h('button', { class: 'ghost', onclick: () => host('end') }, 'End game')];
+
+  return h('div', { class: 'screen slide' + (fresh ? ' enter' : '') + (fresh && s.stagger ? ' stagger' : '') },
+    h('div', { class: 'slide-head' },
+      h('div', {},
+        h('div', { class: 'tag' }, s.tag || ''),
+        h('div', { class: 'title display', style: { color: s.color || 'var(--amber)' } }, s.title || '')),
+      s.remaining != null ? h('div', { class: 'timer', id: 'timer' }, clock(s.remaining)) : null),
+    s.body ? h('div', { class: 'body' },
+      s.bodyLabel ? h('div', { class: 'body-label' }, s.bodyLabel) : null,
+      h('div', { class: 'body-text' }, s.body)) : null,
+    cards.length ? grid : null,
+    h('div', { class: 'grow' }),
+    h('div', { class: 'foot' },
+      h('div', { class: 'foot-text' }, s.footer || ''),
+      h('div', { class: 'host-row' }, controls)));
+}
+
+function render() {
+  if (!state) {
+    stage.replaceChildren(h('div', { class: 'overlay' }, h('div', { class: 'display' }, 'COUCH ARCADE'), h('p', {}, 'Starting…')));
+    return;
+  }
+  if (state.closing) {
+    stage.replaceChildren(h('div', { class: 'overlay' },
+      h('div', { class: 'display' }, 'THANKS FOR PLAYING'), h('p', {}, 'Couch Arcade has closed. You can close this window.')));
+    setTimeout(() => window.close(), 1500);
+    return;
+  }
+  let screen;
+  if (state.screen === 'game' && state.slide) screen = slideScreen();
+  else if (state.screen === 'lobby' && state.lobby) screen = lobby();
+  else screen = cabinet();
+  const extras = [];
+  if (state.screen === 'game' && state.waiting) {
+    extras.push(h('div', { class: 'overlay' },
+      h('div', { class: 'display' }, 'WAITING FOR PLAYERS'),
+      h('p', {}, 'Too many phones have dropped off. The game carries on by itself when they are back.'),
+      h('p', {}, 'Rejoin at ', h('b', {}, state.join)),
+      h('button', { class: 'ghost', onclick: () => host('end') }, 'End game')));
+  } else if (state.screen === 'game' && state.paused) {
+    extras.push(h('div', { class: 'overlay' },
+      h('div', { class: 'display' }, 'PAUSED'),
+      h('button', { class: 'ghost', onclick: () => host('pause') }, 'Resume (P)')));
+  }
+  if (offlineSince !== null) {
+    extras.push(h('div', { class: 'banner bad' }, 'Lost the game program. Trying again…'));
+  } else if (flashText) {
+    extras.push(h('div', { class: 'banner bad' }, flashText));
+  } else if (state.notice) {
+    extras.push(h('div', { class: 'banner' }, state.notice,
+      h('button', { class: 'ghost', onclick: () => host('dismiss') }, 'OK')));
+  }
+  stage.replaceChildren(screen, ...extras);
+  tickTimer();
+}
+
+function tickTimer() {
+  const el = document.getElementById('timer');
+  if (!el || timerEnds === null) return;
+  const left = (timerEnds - performance.now()) / 1000;
+  el.textContent = clock(left);
+  el.classList.toggle('low', left <= 5);
+}
+setInterval(tickTimer, 250);
+
+document.addEventListener('keydown', (event) => {
+  if (!state || state.screen !== 'game' || event.repeat) return;
+  if (event.code === 'Space') { event.preventDefault(); if (!state.slide.final) host('skip'); }
+  if (event.code === 'KeyP') host('pause');
+});
+
+loop();

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Werewolf</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Rubik:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#ffbd4a}a:hover{color:#ffd68a}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; box-sizing: border-box; background: {{bg}}; color: #f4f1ea; font-family: Rubik, system-ui, sans-serif; padding: 38px 52px; display: flex; flex-direction: column; gap: 22px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div style="font-size: 16px; font-weight: 700; letter-spacing: 1.5px; color: #b8b2c8">WEREWOLF · {{phaseTag}}</div>
+      <div style="font-family: Bungee, sans-serif; font-size: 40px; color: {{headColor}}">{{heading}}</div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px">
+      <div style="font-size: 15px; color: #b8b2c8">{{timerLabel}}</div>
+      <div style="width: 58px; height: 58px; border-radius: 29px; border: 4px solid {{headColor}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-family: Bungee, sans-serif; font-size: 20px; color: {{headColor}}">{{seconds}}</div>
+    </div>
+  </div>
+  <div style="border-radius: 18px; background: {{panel}}; padding: 20px 26px; font-size: 21px; line-height: 1.45">{{story}}</div>
+  <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px">
+    <sc-for list="{{players}}" as="p" hint-placeholder-count="10">
+      <div style="height: 128px; box-sizing: border-box; border-radius: 16px; background: {{panel}}; border: 3px solid {{p.ring}}; opacity: {{p.fade}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
+        <div style="width: 46px; height: 46px; border-radius: 23px; background: {{p.color}}; color: #14121f; font-family: Bungee, sans-serif; font-size: 18px; display: flex; align-items: center; justify-content: center">{{p.initial}}</div>
+        <div style="font-size: 16px; font-weight: 700">{{p.name}}</div>
+        <div style="font-size: 13px; color: {{p.noteColor}}">{{p.note}}</div>
+      </div>
+    </sc-for>
+  </div>
+  <div style="flex-grow: 1"></div>
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <div style="font-size: 15px; color: #b8b2c8">{{footer}}</div>
+    <div style="display: flex; gap: 12px">
+      <button onClick="{{toggle}}" style="all: unset; cursor: pointer; border-radius: 12px; background: #3a3452; color: #f4f1ea; font-size: 16px; font-weight: 500; padding: 12px 20px">{{toggleLabel}}</button>
+      <a href="Main.dc.html" style="text-decoration: none; border-radius: 12px; background: #ffbd4a; color: #14121f; font-size: 16px; font-weight: 700; padding: 12px 20px">Back to games</a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { day: false }; }
+  renderVals() {
+    const d = this.state.day;
+    const raw = [
+      ['Maya', '#ffbd4a', 0, false], ['Alex', '#5ad1c4', 1, false], ['Jordan', '#f28ab2', 5, false], ['Priya', '#9db7ff', 0, false],
+      ['Leo', '#c6e27a', 0, true], ['Ana', '#ff9f7a', 0, false], ['Sam', '#d3a6ff', 2, false], ['Kai', '#7fe0a1', 0, false],
+      ['Noor', '#ffd166', 0, false], ['Ben', '#ff7a8a', 0, false]
+    ];
+    const out = (name) => name === 'Leo' || (d && name === 'Ana');
+    const players = raw.map(([name, color, votes]) => {
+      const gone = out(name);
+      let note = gone ? 'Out' : (d ? votes + (votes === 1 ? ' vote' : ' votes') : 'Asleep');
+      if (!gone && !d) note = name === 'Kai' || name === 'Ben' ? 'Still choosing' : 'Done';
+      return {
+        name, color, initial: name[0], note,
+        fade: gone ? '0.4' : '1',
+        ring: d && votes >= 5 ? '#ffbd4a' : 'transparent',
+        noteColor: gone ? '#ff7a8a' : '#b8b2c8'
+      };
+    });
+    return {
+      players,
+      bg: d ? '#1c1a2b' : '#0d0b18',
+      panel: d ? '#2a2540' : '#181530',
+      headColor: d ? '#ffbd4a' : '#d3a6ff',
+      phaseTag: d ? 'DAY 2' : 'NIGHT 2',
+      heading: d ? 'THE VILLAGE WAKES' : 'THE VILLAGE SLEEPS',
+      story: d ? 'Ana was taken in the night. She was a villager. The doctor saved someone else. Who is hiding a tail?' : 'Everyone, look at your phone and tap. Werewolves pick a victim, the seer checks one person, the doctor protects one. Everyone else answers a quick question so nobody can tell who is doing what.',
+      timerLabel: d ? 'Vote closes in' : 'Night ends in',
+      seconds: d ? '1:30' : '0:25',
+      footer: d ? 'Most votes is out. A tie means nobody goes. Villagers win when every werewolf is out.' : '8 of 10 phones done. The PC is the narrator, so nobody has to sit out to run the game.',
+      toggleLabel: d ? 'Mockup: back to night' : 'Mockup: go to day',
+      toggle: () => this.setState({ day: !d })
+    };
+  }
+}
+</script>
+</body>
+</html>

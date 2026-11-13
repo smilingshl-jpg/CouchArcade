@@ -1,0 +1,38 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-13T12:00:00Z"},
+  "title": "Party Games Mockup",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 1280, "h": 720, "title": "1 · Game cabinet (TV)", "is_interactive": true},
+    "Lobby.dc.html": {"x": 1360, "y": 0, "w": 1280, "h": 720, "title": "2 · Lobby with QR (TV)", "is_interactive": true},
+    "CaptionVote.dc.html": {"x": 2720, "y": 0, "w": 1280, "h": 720, "title": "3 · Caption Battle face-off (TV)", "is_interactive": true},
+    "Scoreboard.dc.html": {"x": 4080, "y": 0, "w": 1280, "h": 720, "title": "4 · Scores (TV)"},
+    "OddOneOut.dc.html": {"x": 0, "y": 1120, "w": 1280, "h": 720, "title": "5 · Odd One Out clues (TV)"},
+    "WhoSaidIt.dc.html": {"x": 1360, "y": 1120, "w": 1280, "h": 720, "title": "6 · Who Said It? guess (TV)"},
+    "PhoneJoin.dc.html": {"x": 0, "y": 2240, "w": 390, "h": 844, "title": "7 · Phone: join", "is_interactive": true},
+    "PhoneAnswer.dc.html": {"x": 470, "y": 2240, "w": 390, "h": 844, "title": "8 · Phone: write answers", "is_interactive": true},
+    "PhoneVote.dc.html": {"x": 940, "y": 2240, "w": 390, "h": 844, "title": "9 · Phone: vote", "is_interactive": true},
+    "PhoneSecret.dc.html": {"x": 1410, "y": 2240, "w": 390, "h": 844, "title": "10 · Phone: Odd One Out secret", "is_interactive": true},
+    "Werewolf.dc.html": {"x": 2720, "y": 1120, "w": 1280, "h": 720, "title": "11 · Werewolf night / day (TV)", "is_interactive": true},
+    "SameWave.dc.html": {"x": 4080, "y": 1120, "w": 1280, "h": 720, "title": "13 · Same Wave dial (TV)", "is_interactive": true},
+    "FlowCaption.dc.html": {"x": 0, "y": 3684, "w": 1780, "h": 920, "title": "14 · Caption Battle: every slide", "is_interactive": true},
+    "FlowFacts.dc.html": {"x": 1860, "y": 3684, "w": 1780, "h": 920, "title": "15 · Fake Facts: every slide", "is_interactive": true},
+    "FlowWho.dc.html": {"x": 3720, "y": 3684, "w": 1780, "h": 920, "title": "16 · Who Said It?: every slide", "is_interactive": true},
+    "FlowOdd.dc.html": {"x": 5580, "y": 3684, "w": 1780, "h": 920, "title": "17 · Odd One Out: every slide", "is_interactive": true},
+    "FlowSplit.dc.html": {"x": 0, "y": 4804, "w": 1780, "h": 920, "title": "18 · Split the Room: every slide", "is_interactive": true},
+    "FlowPoll.dc.html": {"x": 1860, "y": 4804, "w": 1780, "h": 920, "title": "19 · Room Poll: every slide", "is_interactive": true},
+    "FlowWave.dc.html": {"x": 3720, "y": 4804, "w": 1780, "h": 920, "title": "20 · Same Wave: every slide", "is_interactive": true},
+    "PhoneRole.dc.html": {"x": 1880, "y": 2240, "w": 390, "h": 844, "title": "12 · Phone: Werewolf role + night action", "is_interactive": true}
+  },
+  "order": ["Main.dc.html", "Lobby.dc.html", "CaptionVote.dc.html", "Scoreboard.dc.html", "OddOneOut.dc.html", "WhoSaidIt.dc.html", "Werewolf.dc.html", "SameWave.dc.html", "PhoneJoin.dc.html", "PhoneAnswer.dc.html", "PhoneVote.dc.html", "PhoneSecret.dc.html", "PhoneRole.dc.html", "FlowCaption.dc.html", "FlowFacts.dc.html", "FlowWho.dc.html", "FlowOdd.dc.html", "FlowSplit.dc.html", "FlowPoll.dc.html", "FlowWave.dc.html"],
+  "notes": {
+    "t1": {"x": 0, "y": -300, "text": "TV / PC screen: pick a game, join, play", "kind": "title1", "maxW": 5360},
+    "t2": {"x": 0, "y": 820, "text": "More games on the TV", "kind": "title1", "maxW": 5360},
+    "t3": {"x": 0, "y": 1940, "text": "Phones: no app, just the browser", "kind": "title1", "maxW": 2270},
+    "t4": {"x": 0, "y": 3384, "text": "Wave 1 slideshows: every slide of each game, in order (TV + phone)", "kind": "title1", "maxW": 7360},
+    "s1": {"x": 2720, "y": 2240, "w": 420, "text": "How it connects: the .exe runs a small server on the PC and opens this screen. Phones on the same Wi-Fi scan the QR code, which holds the PC's address (e.g. http://192.168.1.20:8090). Nothing to install on phones. Windows asks once to allow it through the firewall.", "fill": "orange"}
+  },
+  "designSystems": []
+}

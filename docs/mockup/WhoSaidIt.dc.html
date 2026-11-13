@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Who Said It guess</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&amp;family=Rubik:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#ffbd4a}a:hover{color:#ffd68a}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; box-sizing: border-box; background: #14121f; color: #f4f1ea; font-family: Rubik, system-ui, sans-serif; padding: 40px 56px; display: flex; flex-direction: column; gap: 26px">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <div style="font-size: 16px; font-weight: 700; letter-spacing: 1.5px; color: #b8b2c8">WHO SAID IT? · ANSWER 2 OF 6</div>
+    <div style="font-size: 16px; color: #b8b2c8">{{status}}</div>
+  </div>
+  <div style="font-size: 20px; color: #d9d4e4">The question: <span style="font-weight: 700; color: #f4f1ea">What would you do with a free day and no phone?</span></div>
+  <div style="border-radius: 24px; background: #211d33; padding: 44px 48px; text-align: center; border: 3px solid #f28ab2">
+    <div style="font-size: 44px; font-weight: 700; line-height: 1.25">“Reorganize my sock drawer by mood.”</div>
+  </div>
+  <div style="font-size: 18px; font-weight: 700">{{subhead}}</div>
+  <div style="display: flex; gap: 14px; flex-wrap: wrap">
+    <sc-for list="{{people}}" as="p" hint-placeholder-count="6">
+      <div style="width: 180px; box-sizing: border-box; border-radius: 16px; background: {{p.bg}}; border: 3px solid {{p.ring}}; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px">
+        <div style="width: 48px; height: 48px; border-radius: 24px; background: {{p.color}}; color: #14121f; font-family: Bungee, sans-serif; font-size: 20px; display: flex; align-items: center; justify-content: center">{{p.initial}}</div>
+        <div style="font-size: 17px; font-weight: 700">{{p.name}}</div>
+        <div style="font-size: 14px; color: #d9d4e4">{{p.line}}</div>
+      </div>
+    </sc-for>
+  </div>
+  <div style="flex-grow: 1"></div>
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <div style="font-size: 15px; color: #b8b2c8">{{footer}}</div>
+    <button onClick="{{toggle}}" style="all: unset; cursor: pointer; border-radius: 12px; background: #3a3452; color: #f4f1ea; font-size: 16px; font-weight: 500; padding: 12px 20px">{{toggleLabel}}</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { revealed: false }; }
+  renderVals() {
+    const r = this.state.revealed;
+    const raw = [
+      ['Maya', '#ffbd4a', 1, false], ['Alex', '#5ad1c4', 0, false], ['Jordan', '#f28ab2', 3, false],
+      ['Priya', '#9db7ff', 0, false], ['Leo', '#c6e27a', 1, true], ['Ana', '#ff9f7a', 0, false]
+    ];
+    const people = raw.map(([name, color, guesses, author]) => ({
+      name, color, initial: name[0],
+      bg: r && author ? '#2b2542' : '#211d33',
+      ring: r && author ? '#ffbd4a' : '#211d33',
+      line: r ? (author ? 'Wrote it' : guesses + (guesses === 1 ? ' guess' : ' guesses')) : 'Tap on phone'
+    }));
+    return {
+      people,
+      status: r ? 'Results' : '4 of 5 guesses in · 20 s',
+      subhead: r ? 'It was Leo. Only 1 person got it.' : 'Who wrote this? Guess on your phone.',
+      footer: r ? '+300 for each right guess · writer gets +100 for each person fooled' : 'The writer guesses too, so nobody can tell from who is waiting.',
+      toggleLabel: r ? 'Mockup: hide answer' : 'Mockup: reveal writer',
+      toggle: () => this.setState({ revealed: !r })
+    };
+  }
+}
+</script>
+</body>
+</html>
