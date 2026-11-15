@@ -474,7 +474,7 @@ class Room:
             enough = len(self.connected_ids()) >= cls.min_players
             if self.is_vip(player.id) and enough:
                 state["screen"] = choice([("start", "START GAME")], title="Everyone in?",
-                                         text="You joined first, so you can start the game.", label=cls.name.upper())
+                                         text="Your phone is in charge, so you can start the game.", label=cls.name.upper())
             elif enough:
                 state["screen"] = wait("You're in!", "Waiting for the game to start.", cls.name.upper())
             else:

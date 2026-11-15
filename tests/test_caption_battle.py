@@ -124,6 +124,7 @@ class WritingTests(unittest.TestCase):
         self.assertTrue(all(card["text"] for card in cards))
         party.auto_play()
         self.assertTrue(party.room.slide.final)
+        self.assertEqual(party.room.game.scores[party.pid("P3")], 0)     # safety answers never score
 
     def test_final_round_cannot_vote_for_yourself(self):
         party = Party(3)

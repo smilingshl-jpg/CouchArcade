@@ -192,7 +192,7 @@ class Game:
         def phone(player):
             if self.room.is_vip(player.id):
                 return choice([("again", "PLAY AGAIN"), ("menu", "BACK TO GAMES")], title=title.title(),
-                              text="You joined first, so you choose what happens next.", label="GAME OVER")
+                              text="Your phone is in charge, so you choose what happens next.", label="GAME OVER")
             if player.id in self.scores:
                 return info(title.title(), f"You finished {PLACES[self.place_of(player.id) - 1]} with "
                                            f"{self.scores[player.id]:,} points.", "GAME OVER")

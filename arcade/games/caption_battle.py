@@ -116,9 +116,12 @@ class CaptionBattle(Game):
             seconds=90, phone=write_phone, on_action=write_action, need=writers_list)
         yield write_slide
 
+        safe = set()                                 # (prompt number, pid) pairs that got a safety answer
         for k in range(n):
             for pid in writers[k]:
-                answers[k].setdefault(pid, self.safety())
+                if pid not in answers[k]:
+                    answers[k][pid] = self.safety()
+                    safe.add((k, pid))
 
         multiplier = rnd
         order = list(range(n))
@@ -126,9 +129,10 @@ class CaptionBattle(Game):
         for number, k in enumerate(order, 1):
             pair = list(writers[k])
             self.rng.shuffle(pair)
-            yield from self.face_off(rnd, number, n, prompts[k], pair, answers[k], multiplier)
+            unwritten = {pid for pid in pair if (k, pid) in safe}
+            yield from self.face_off(rnd, number, n, prompts[k], pair, answers[k], multiplier, unwritten)
 
-    def face_off(self, rnd, number, count, prompt, pair, answers, multiplier):
+    def face_off(self, rnd, number, count, prompt, pair, answers, multiplier, unwritten=()):
         a, b = pair
         tag = f"ROUND {rnd} · FACE-OFF {number} OF {count}"
         cards = [{"label": "A", "text": answers[a], "color": AMBER}, {"label": "B", "text": answers[b], "color": TEAL}]
@@ -162,6 +166,10 @@ class CaptionBattle(Game):
         votes_a = sum(1 for v in votes.values() if v == "A")
         votes_b = len(votes) - votes_a
         points_a, points_b, sweep_a, sweep_b = face_off_points(votes_a, votes_b, multiplier)
+        if a in unwritten:                           # a safety answer never scores
+            points_a, sweep_a = 0, False
+        if b in unwritten:
+            points_b, sweep_b = 0, False
         self.award(a, points_a)
         self.award(b, points_b)
         gained = {a: points_a, b: points_b}
@@ -175,6 +183,8 @@ class CaptionBattle(Game):
             sub = f"{count_} vote{'' if count_ == 1 else 's'} · +{points:,}"
             if sweep:
                 sub += " · CLEAN SWEEP"
+            if pid in unwritten:
+                sub = f"{count_} vote{'' if count_ == 1 else 's'} · safety answer, no points"
             card = {"label": f"{letter} · by {self.pname(pid)}", "text": answers[pid], "sub": sub, "color": color}
             if points and points >= max(points_a, points_b):
                 card["ring"] = color
@@ -183,7 +193,16 @@ class CaptionBattle(Game):
         def reveal_phone(player):
             if player.id in gained:
                 swept = (player.id == a and sweep_a) or (player.id == b and sweep_b)
-                return info(f"+{gained[player.id]:,} points", "Clean sweep! Everyone picked yours." if swept else "", tag)
+                mine = votes_a if player.id == a else votes_b
+                if player.id in unwritten:
+                    note = "Safety answers don't score. Write your own next time!"
+                elif swept:
+                    note = "Clean sweep! Everyone picked yours."
+                elif mine:
+                    note = f"{mine} vote{'' if mine == 1 else 's'} for your answer."
+                else:
+                    note = "No votes this time. Shake it off."
+                return info(f"+{gained[player.id]:,} points", note, tag)
             return wait("Votes are in", "See who wrote what on the TV.", tag)
 
         yield Slide({**base, "title": title,
@@ -221,8 +240,9 @@ class CaptionBattle(Game):
             seconds=60, phone=write_phone, on_action=write_action, need=writers_list)
         yield write_slide
 
-        for pid in writers_list:
-            answers.setdefault(pid, self.safety())
+        unwritten = {pid for pid in writers_list if pid not in answers}
+        for pid in unwritten:
+            answers[pid] = self.safety()
         order = list(writers_list)
         self.rng.shuffle(order)
         letter = {pid: LETTERS[i] for i, pid in enumerate(order)}
@@ -260,15 +280,19 @@ class CaptionBattle(Game):
         best = max(tally.values(), default=0)
         cards = []
         for pid in order:
-            points = tally[pid] * FINAL_VOTE_POINTS
+            points = 0 if pid in unwritten else tally[pid] * FINAL_VOTE_POINTS
             self.award(pid, points)
-            card = {"label": f"{letter[pid]} · by {self.pname(pid)}", "text": answers[pid],
-                    "sub": f"{tally[pid]} vote{'' if tally[pid] == 1 else 's'} · +{points:,}", "color": self.pcolor(pid)}
+            sub = f"{tally[pid]} vote{'' if tally[pid] == 1 else 's'} · "
+            sub += "safety answer, no points" if pid in unwritten else f"+{points:,}"
+            card = {"label": f"{letter[pid]} · by {self.pname(pid)}", "text": answers[pid], "sub": sub,
+                    "color": self.pcolor(pid)}
             if best and tally[pid] == best:
                 card["ring"] = AMBER
             cards.append(card)
 
         def reveal_phone(player):
+            if player.id in unwritten:
+                return info("+0 points", "Safety answers don't score.", "FINAL ROUND")
             if player.id in tally:
                 return info(f"+{tally[player.id] * FINAL_VOTE_POINTS:,} points",
                             f"{tally[player.id]} vote{'' if tally[player.id] == 1 else 's'} for your answer.", "FINAL ROUND")

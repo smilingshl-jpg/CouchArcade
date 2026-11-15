@@ -90,13 +90,13 @@ def main():
     parser.add_argument("--url", default="http://127.0.0.1:8090")
     parser.add_argument("--count", type=int, default=4)
     parser.add_argument("--flaky", action="store_true", help="phones drop out and send things twice")
-    parser.add_argument("--start", action="store_true", help="the first phone presses Start")
+    parser.add_argument("--start", action="store_true", help="whichever phone is in charge presses Start")
     parser.add_argument("--minutes", type=float, default=30)
     args = parser.parse_args()
 
     stop = threading.Event()
     phones = [Phone(args.url, NAMES[i % len(NAMES)] + ("" if i < len(NAMES) else str(i)), args.flaky,
-                    args.start and i == 0, stop) for i in range(args.count)]
+                    args.start, stop) for i in range(args.count)]
     for phone in phones:
         phone.start()
         time.sleep(0.1)
