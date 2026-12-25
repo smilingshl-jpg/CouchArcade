@@ -128,6 +128,20 @@ class CellarTests(unittest.TestCase):
         party.skip()
         self.assertEqual(party.ghosts(), {"P3"})
 
+    def test_a_wrong_sum_takes_one_away(self):
+        party = QuizParty(3, "sums")
+        party.answer("P1")
+        party.skip()
+        seen = []
+        for good in (True, True, False, True):
+            screen = party.view("P2")["screen"]
+            seen.append(screen["title"])
+            right = str(eval(screen["big"].replace("−", "-")))
+            value = right if good else next(o["id"] for o in screen["options"] if o["id"] != right)
+            party.act("P2", {"kind": "pick", "key": screen["key"], "value": value})
+        seen.append(party.view("P2")["screen"]["title"])
+        self.assertEqual([title[0] for title in seen], ["0", "1", "2", "1", "2"])
+
     def test_bats(self):
         party = QuizParty(4, "bats")
         party.answer("P1")

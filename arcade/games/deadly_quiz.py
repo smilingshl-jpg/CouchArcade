@@ -277,7 +277,7 @@ class DeadlyQuiz(Game):
             if pid in slide.done:
                 return wait("Phew!", "You made it. Look at the TV.", "THE CELLAR")
             text, _, options = now[pid]
-            return choice([(n, str(n)) for n in options], title=f"{right[pid]} of {SUMS_NEEDED} right", big=text, label="THE CELLAR",
+            return choice([(n, str(n)) for n in options], title=f"{right[pid]} of {SUMS_NEEDED}", big=text, label="THE CELLAR",
                           cols=2, key=str(step[pid]), done="")
 
         def action(player, data):
@@ -287,7 +287,8 @@ class DeadlyQuiz(Game):
             pick = picked(data, now[pid][2])
             if pick is None:
                 return
-            right[pid] += int(pick == now[pid][1])
+            # A wrong answer takes one away, so tapping at random gets you nowhere.
+            right[pid] = right[pid] + 1 if pick == now[pid][1] else max(0, right[pid] - 1)
             step[pid] += 1
             now[pid] = make_sum(self.rng)
             if right[pid] >= SUMS_NEEDED:
@@ -295,13 +296,13 @@ class DeadlyQuiz(Game):
                 slide.done.add(pid)
 
         slide = Slide(lambda: {"tag": tag, "title": "QUICK SUMS", "color": RED, "mood": "haunt", "ticks": True,
-                               "body": f"{self.names(victims)}: get {SUMS_NEEDED} right before time runs out.",
+                               "body": f"{self.names(victims)}: get to {SUMS_NEEDED} before time runs out. A wrong answer takes one away.",
                                "cards": self.faces(victims, lambda pid: f"{right[pid]} of {SUMS_NEEDED}"),
                                "cols": self.cols(len(victims))},
                       seconds=25, phone=phone, on_action=action, need=victims)
         yield slide
         for pid in victims:
-            story[pid] = f"{right[pid]} of {SUMS_NEEDED} right"
+            story[pid] = f"Got to {right[pid]} of {SUMS_NEEDED}"
 
     def cellar_bats(self, victims, survivors, story):
         tag = "THE CELLAR: BATS"
