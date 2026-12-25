@@ -223,9 +223,10 @@ function slideScreen() {
     class: 'cards' + (s.compact ? ' compact' : '') + (cols >= 5 ? ' tight' : ''),
     style: { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` },
   }, cards.map((c, i) => h('div', {
-    class: 'pcard' + (c.dim ? ' dim' : ''), vars: { '--i': i },
+    class: 'pcard' + (c.dim ? ' dim' : '') + (c.face ? ' person' : ''), vars: { '--i': i },
     style: { borderColor: c.ring || '' },
   },
+    c.face ? face({ name: c.text, color: c.face }) : null,
     c.label ? h('div', { class: 'lab', style: { color: c.color || '' } }, c.label) : null,
     h('div', { class: 'txt' }, c.text || ''),
     c.sub ? h('div', { class: 'sub2' }, c.sub) : null)));
@@ -238,7 +239,7 @@ function slideScreen() {
       h('button', { class: 'ghost', onclick: () => host('skip') }, 'Skip (Space)'),
       h('button', { class: 'ghost', onclick: () => host('end') }, 'End game')];
 
-  return h('div', { class: 'screen slide' + (fresh ? ' enter' : '') + (fresh && s.stagger ? ' stagger' : '') },
+  return h('div', { class: 'screen slide' + (s.mood ? ' ' + s.mood : '') + (fresh ? ' enter' : '') + (fresh && s.stagger ? ' stagger' : '') },
     h('div', { class: 'slide-head' },
       h('div', {},
         h('div', { class: 'tag' }, s.tag || ''),

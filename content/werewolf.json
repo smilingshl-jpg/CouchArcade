@@ -1,0 +1,16 @@
+{
+  "taken": [
+    "{name} was taken in the night. Only one slipper was found.",
+    "{name} went out to check on a noise and never came back.",
+    "{name} left the window open. Big mistake.",
+    "The porridge is still warm, but {name} is gone.",
+    "The dog barked at midnight. By morning {name} was missing.",
+    "{name} said \"it's probably just the wind\". It was not the wind."
+  ],
+  "saved": [
+    "Claws on the door, but the doctor was already inside.",
+    "Someone was attacked, and the doctor got there in time.",
+    "A close call! The doctor chased the wolves off with a broom."
+  ],
+  "quiet": "Howling was heard on the hill, but nobody was taken. Not yet."
+}

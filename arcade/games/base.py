@@ -50,15 +50,24 @@ def text_box(key, prompt, title="", label="", placeholder="", max_len=80, button
 
 def choice(options, title="", text="", label="", picked=None, note="", done="Vote locked in.",
            key=None, big="", cols=1, extra=()):
-    """options: list of (id, label). big: one word shown huge. extra: quieter buttons underneath.
+    """options: list of (id, label) or (id, label, player colour). big: one word shown huge. extra: quieter buttons underneath.
 
     key: for screens where every tap counts (Charades). The phone sends it back, so a double
     tap that arrives late can be told apart from a tap on the next word.
     """
     return {"type": "choice", "title": title, "text": text, "label": label, "note": note, "done": done,
             "picked": picked, "key": key, "big": big, "cols": cols,
-            "options": [{"id": str(i), "label": lab} for i, lab in options],
+            "options": [{"id": str(o[0]), "label": o[1], "color": o[2] if len(o) > 2 else ""} for o in options],
             "extra": [{"id": str(i), "label": lab} for i, lab in extra]}
+
+
+def peek(word, hint="", label="YOUR ROLE", color=TEAL):
+    """A secret card. It stays face down until its owner taps it."""
+    return {"word": word, "hint": hint, "label": label, "color": color}
+
+
+def with_peek(screen, card):
+    return dict(screen, peek=card)
 
 
 def slider(key, title, text="", label="", left="0%", right="100%", button="LOCK IN", unit="", live=False, note=""):
@@ -236,6 +245,27 @@ class Game:
             {"tag": tag, "title": "SCORES", "cards": self.score_cards(), "cols": self.grid(len(self.players)), "footer": footer},
             seconds=seconds, phone=self.your_score)
 
+    def what_next(self, title, text=""):
+        """The winner screen on the phone that is in charge."""
+        return choice([("again", "PLAY AGAIN"), ("menu", "BACK TO GAMES")], title=title.title(), label="GAME OVER",
+                      text=f"{text} Your phone is in charge, so you choose what happens next.".strip())
+
+    def team_finale(self, title, body, winners, cards, cols, text, color=AMBER, mood="", footer=""):
+        """For games where a side wins, not a score. text(pid) is the line on each player's phone."""
+        self.room.record_game([self.pname(pid) for pid in winners if pid in self.room.players])
+
+        def phone(player):
+            line = ""
+            if player.id in self.players:
+                line = ("You won! " if player.id in winners else "You lost. ") + text(player.id)
+            if self.room.is_vip(player.id):
+                return self.what_next(title, line)
+            return info(title.title(), line or "Thanks for watching.", "GAME OVER")
+
+        return Slide({"tag": "GAME OVER", "title": title, "color": color, "mood": mood, "body": body, "cards": cards,
+                      "cols": cols, "footer": footer or "The winning side gets +1 win each on the Most Wins board."},
+                     phone=phone, final=True)
+
     def finale(self):
         """Record the win, then show the winner until the PC or first phone chooses what next."""
         top = max(self.scores.values(), default=0)
@@ -252,8 +282,7 @@ class Game:
 
         def phone(player):
             if self.room.is_vip(player.id):
-                return choice([("again", "PLAY AGAIN"), ("menu", "BACK TO GAMES")], title=title.title(),
-                              text="Your phone is in charge, so you choose what happens next.", label="GAME OVER")
+                return self.what_next(title)
             if player.id in self.scores:
                 return info(title.title(), f"You finished {PLACES[self.place_of(player.id) - 1]} with "
                                            f"{self.scores[player.id]:,} points.", "GAME OVER")

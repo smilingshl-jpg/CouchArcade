@@ -46,8 +46,9 @@ Press **Phone can't connect?** next to the QR code. In short:
 | Split the Room | 3 to 16 | Finish a "would you...?" that splits the vote |
 | Room Poll | 4 to 16 | Guess what percent of the room said yes |
 | Same Wave | 3 to 16 | Give a clue for a hidden spot on a scale |
+| Werewolf | 6 to 16 | Secret roles: wolves strike at night, the village votes by day |
 
-Coming later: Werewolf, Traitor Ship, Deadly Quiz, Sketch Chain, Art Auction.
+Coming later: Traitor Ship, Deadly Quiz, Sketch Chain, Art Auction.
 
 Each Fake Facts entry in `content/fake_facts.json` names the Wikipedia article it came
 from and the words in that article that back it up.

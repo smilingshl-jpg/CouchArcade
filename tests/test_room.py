@@ -2,7 +2,9 @@
 
 import tempfile
 import unittest
+from unittest import mock
 
+from arcade.games import GAMES
 from arcade.games.base import Game, Slide, clean_text, wait
 from arcade.room import AWAY_AFTER, MAX_PLAYERS, PALETTE
 from arcade.store import Store
@@ -222,8 +224,9 @@ class HostTests(unittest.TestCase):
 
     def test_coming_soon_game_cannot_open(self):
         party = Party(3)
-        party.room.host("select", {"game": "werewolf"})
-        party.room.host("lobby")
+        party.room.host("select", {"game": "charades"})
+        with mock.patch.object(GAMES["charades"], "ready", False):
+            party.room.host("lobby")
         self.assertEqual(party.room.screen, "cabinet")
 
     def test_first_phone_can_start_from_the_lobby(self):

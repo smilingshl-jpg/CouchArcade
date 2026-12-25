@@ -8,6 +8,7 @@ from .odd_one_out import OddOneOut
 from .room_poll import RoomPoll
 from .same_wave import SameWave
 from .split_the_room import SplitTheRoom
+from .werewolf import Werewolf
 from .who_said_it import WhoSaidIt
 
 
@@ -26,8 +27,7 @@ _ALL = [
     SplitTheRoom,
     RoomPoll,
     SameWave,
-    coming_soon("werewolf", "Werewolf", "WF", "#d3a6ff", "6–16 players",
-                "Secret roles on every phone. Werewolves strike at night, the village hunts them by day.", 2, 6, 16),
+    Werewolf,
     coming_soon("traitor_ship", "Traitor Ship", "TS", "#7fe0a1", "4–10 players",
                 "Hidden traitors on a spaceship get slightly different questions. Spot them in time.", 2, 4, 10),
     coming_soon("deadly_quiz", "Deadly Quiz", "DQ", "#ff7a8a", "3–8 players",

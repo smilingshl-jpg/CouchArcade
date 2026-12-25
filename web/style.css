@@ -118,6 +118,9 @@ body.tv { overflow: hidden; cursor: default; }
 .cards.compact .txt { font-size: 18px; }
 .cards.tight .txt { font-size: 17px; }
 .cards.tight .pcard { padding: 12px 12px; }
+.pcard.person { align-items: center; text-align: center; padding: 14px 8px; gap: 4px; }
+.pcard.person .txt { font-weight: 700; line-height: 1.2; }
+.slide.night { background: #0d0b18; --panel: #181530; --line: #2f2a4c; }
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 40px; }
 .foot-text { font-size: 16px; color: var(--muted); }
 .foot .ghost { font-size: 13px; padding: 8px 12px; background: transparent; color: var(--faint); border: 1px solid var(--line); }
@@ -191,6 +194,11 @@ textarea.field { height: 130px; resize: none; }
 .opt[disabled], .quiet[disabled] { opacity: .45; }
 .p-word { border-radius: 18px; background: var(--amber); color: var(--bg); font-family: "Bungee", sans-serif; font-size: 34px;
   line-height: 1.15; text-align: center; padding: 26px 14px; overflow-wrap: anywhere; }
+.peek { width: 100%; border-radius: 18px; background: var(--panel); border: 3px solid var(--line); padding: 14px; text-align: center; }
+.peek-label { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; color: var(--muted); }
+.peek-word { font-family: "Bungee", sans-serif; font-size: 26px; line-height: 1.2; margin: 4px 0; color: var(--muted); }
+.peek-hint { font-size: 15px; line-height: 1.4; color: var(--soft); overflow-wrap: anywhere; }
+.opt .face { display: inline-flex; vertical-align: middle; margin-right: 8px; }
 .p-word.gone { opacity: .35; }
 .opts.many { gap: 8px; }
 .opts.many .opt { padding: 11px 6px; font-size: 16px; }

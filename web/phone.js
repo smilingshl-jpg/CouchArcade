@@ -31,6 +31,7 @@ let running = 0;                 // changes whenever the poll loop is restarted
 let shown = '';                  // what is currently drawn, so typing is not interrupted
 let pending = null;              // an answer or vote that is still being sent
 let sentKeys = {};               // when each answer was sent, by key
+let peeking = null;              // the slide whose secret card is face up
 let tapped = null;               // the last Charades word tapped, until the next word arrives
 
 const join = { name: store.get('name') || '', color: store.get('color') || PALETTE[Math.floor(Math.random() * PALETTE.length)],
@@ -196,6 +197,16 @@ function topBar(screen) {
     state.remaining != null ? h('div', { class: 'p-time', id: 'ptime' }, '') : h('div', { class: 'p-me' }, face(state.me, 'sm'), state.me.name));
 }
 
+// A secret card. Every phone's card looks the same until its owner taps it.
+function peekCard(card) {
+  const open = peeking === state.sid;
+  return h('button', { class: 'peek', style: open ? { borderColor: card.color } : {}, 'aria-expanded': open ? 'true' : 'false',
+    onclick: () => { peeking = open ? null : state.sid; render(true); } },
+  h('div', { class: 'peek-label' }, open ? card.label : 'HIDDEN'),
+  h('div', { class: 'peek-word', style: open ? { color: card.color } : {} }, open ? card.word : 'TAP TO PEEK'),
+  h('div', { class: 'peek-hint' }, open ? `${card.hint} Tap to hide.` : 'Keep your screen away from others'));
+}
+
 function gameScreen() {
   const screen = state.screen || { type: 'wait', title: 'Look at the TV' };
   const parts = [topBar(screen)];
@@ -208,6 +219,7 @@ function gameScreen() {
     parts.push(h('h2', { class: 'p-title' }, 'Paused'), h('div', { class: 'wait-box' }, 'The game is paused on the PC.'));
     return parts;
   }
+  if (screen.peek) parts.push(peekCard(screen.peek));
   if (screen.type === 'text') {
     const key = screen.key;
     const justSent = sentKeys[key] && Date.now() - sentKeys[key] < 1500;
@@ -285,7 +297,7 @@ function gameScreen() {
       class: 'opt' + (single && !counted ? ' main' : '') + (picked === option.id ? ' on' : ''),
       'aria-pressed': picked === option.id ? 'true' : 'false', disabled: locked,
       onclick: () => pick(option.id),
-    }, option.label))));
+    }, option.color ? face({ name: option.label, color: option.color }, 'sm') : null, h('span', {}, option.label)))));
     if (screen.extra.length) {
       parts.push(h('div', { class: 'extras' }, screen.extra.map((option) => h('button', {
         class: 'quiet', disabled: locked, onclick: () => pick(option.id),
