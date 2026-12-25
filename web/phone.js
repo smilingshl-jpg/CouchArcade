@@ -19,7 +19,7 @@ const store = {
     } catch (e) { /* nothing to remove */ }
   },
 };
-const draftKey = (key) => `draft_${state.run}_${key}`;
+const draftKey = (key) => `draft_${state.run}_${state.sid}_${key}`;     // each slide starts empty
 let run = null;
 
 let token = store.get('token');
@@ -105,7 +105,9 @@ async function send(data) {
       if (status === 200) {
         if (data.kind === 'text' || data.kind === 'slide') {
           sentKeys[data.key] = Date.now();
-          setTimeout(() => render(true), 1600);   // if the server did not take it, show the box again
+          // If the server did not take it, show the box again. Leave any newer question alone:
+          // redrawing that would close the keyboard while someone is typing.
+          setTimeout(() => { if (state && state.screen && state.screen.key === data.key) render(true); }, 1600);
         }
         pending = null;
         render(true);
