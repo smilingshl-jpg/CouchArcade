@@ -6,7 +6,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import __version__, netinfo
+from . import __version__, netinfo, windows
 from .room import POLL_HOLD
 from .store import resource_dir
 
@@ -130,7 +130,12 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/host":
             if not self.from_this_pc():
                 return self.send_json({"error": "Only the PC can do that."}, 403)
-            result = room.host(str(data.get("cmd", "")), data)
+            cmd = str(data.get("cmd", ""))
+            if cmd == "allow_phones":
+                return self.send_json(windows.allow_phones(self.server.port))
+            if cmd == "shortcut":
+                return self.send_json(windows.add_shortcut())
+            result = room.host(cmd, data)
             if room.closing:
                 threading.Thread(target=self.server.shutdown, daemon=True).start()
             return self.send_json(result)
@@ -146,6 +151,7 @@ class ArcadeServer(ThreadingHTTPServer):
         self.room = room
         self.port = port
         self._stop = threading.Event()
+        room.packaged = windows.packaged()
         room.set_hosts(netinfo.lan_addresses(), port)
         threading.Thread(target=self._ticker, daemon=True).start()
 

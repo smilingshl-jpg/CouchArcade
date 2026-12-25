@@ -63,22 +63,25 @@ class Party:
         self.room.host("lobby")
         return self.room.host("start")
 
-    def auto_play(self, limit=3000, text="funny", stop=None):
-        """Every phone that is not away answers whatever it is asked, until the winner slide."""
+    def auto_play(self, limit=3000, text="funny", stop=None, mixed=False):
+        """Every phone that is not away answers whatever it is asked, until the winner slide.
+
+        With mixed, players pick different answers and type single words."""
         for _ in range(limit):
             slide = self.room.slide
             if self.room.screen != "game" or slide is None or slide.final:
                 return
             if stop and stop(self.room):
                 return
-            for name in self.tokens:
+            for i, name in enumerate(self.tokens):
                 if name in self.away:
                     continue
                 screen = self.view(name)["screen"]
                 if screen["type"] == "text":
-                    self.act(name, {"kind": "text", "key": screen["key"], "value": f"{text} {name}"})
+                    self.act(name, {"kind": "text", "key": screen["key"], "value": f"{text}{'' if mixed else ' '}{name}"})
                 elif screen["type"] == "choice" and not screen.get("picked"):
-                    self.act(name, {"kind": "pick", "key": screen["key"], "value": screen["options"][0]["id"]})
+                    options = screen["options"]
+                    self.act(name, {"kind": "pick", "key": screen["key"], "value": options[i % len(options) if mixed else 0]["id"]})
                 elif screen["type"] == "slider":
                     self.act(name, {"kind": "slide", "key": screen["key"], "value": 40})
             self.run(0.2)

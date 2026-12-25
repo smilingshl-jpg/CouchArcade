@@ -1,0 +1,444 @@
+{
+ "sets": [
+  {
+   "category": "Food you eat with your hands",
+   "words": [
+    "Pizza",
+    "Taco",
+    "Burger",
+    "Popcorn",
+    "Hot dog",
+    "Fries"
+   ]
+  },
+  {
+   "category": "Things in the sky",
+   "words": [
+    "Moon",
+    "Rainbow",
+    "Cloud",
+    "Airplane",
+    "Kite",
+    "Lightning"
+   ]
+  },
+  {
+   "category": "Farm animals",
+   "words": [
+    "Cow",
+    "Pig",
+    "Sheep",
+    "Horse",
+    "Goat",
+    "Chicken"
+   ]
+  },
+  {
+   "category": "Things at the beach",
+   "words": [
+    "Sandcastle",
+    "Towel",
+    "Umbrella",
+    "Seagull",
+    "Surfboard",
+    "Shell"
+   ]
+  },
+  {
+   "category": "Things in a kitchen",
+   "words": [
+    "Fridge",
+    "Oven",
+    "Sink",
+    "Kettle",
+    "Knife",
+    "Blender"
+   ]
+  },
+  {
+   "category": "Places to sleep",
+   "words": [
+    "Tent",
+    "Hotel",
+    "Hammock",
+    "Sofa",
+    "Bunk bed",
+    "Igloo"
+   ]
+  },
+  {
+   "category": "Ways to travel",
+   "words": [
+    "Train",
+    "Bicycle",
+    "Boat",
+    "Helicopter",
+    "Bus",
+    "Skateboard"
+   ]
+  },
+  {
+   "category": "Sweet things",
+   "words": [
+    "Chocolate",
+    "Honey",
+    "Candy floss",
+    "Donut",
+    "Jelly",
+    "Ice cream"
+   ]
+  },
+  {
+   "category": "Things that are cold",
+   "words": [
+    "Snowman",
+    "Iceberg",
+    "Freezer",
+    "Penguin",
+    "Skating rink",
+    "Milkshake"
+   ]
+  },
+  {
+   "category": "Musical instruments",
+   "words": [
+    "Drums",
+    "Guitar",
+    "Piano",
+    "Violin",
+    "Trumpet",
+    "Flute"
+   ]
+  },
+  {
+   "category": "Things you wear on your body",
+   "words": [
+    "Hat",
+    "Scarf",
+    "Gloves",
+    "Boots",
+    "Belt",
+    "Socks"
+   ]
+  },
+  {
+   "category": "Jobs with a uniform",
+   "words": [
+    "Pilot",
+    "Nurse",
+    "Chef",
+    "Soldier",
+    "Firefighter",
+    "Judge"
+   ]
+  },
+  {
+   "category": "Sports with a ball",
+   "words": [
+    "Football",
+    "Tennis",
+    "Golf",
+    "Bowling",
+    "Volleyball",
+    "Cricket"
+   ]
+  },
+  {
+   "category": "Scary things",
+   "words": [
+    "Ghost",
+    "Spider",
+    "Shark",
+    "Vampire",
+    "Thunder",
+    "Clown"
+   ]
+  },
+  {
+   "category": "Things at a birthday party",
+   "words": [
+    "Cake",
+    "Balloon",
+    "Candle",
+    "Present",
+    "Music",
+    "Party hat"
+   ]
+  },
+  {
+   "category": "Things in a school",
+   "words": [
+    "Desk",
+    "Whiteboard",
+    "Locker",
+    "Homework",
+    "Bell",
+    "Library"
+   ]
+  },
+  {
+   "category": "Things with wheels",
+   "words": [
+    "Car",
+    "Suitcase",
+    "Scooter",
+    "Shopping cart",
+    "Pram",
+    "Tractor"
+   ]
+  },
+  {
+   "category": "Fruit",
+   "words": [
+    "Banana",
+    "Apple",
+    "Pineapple",
+    "Grapes",
+    "Strawberry",
+    "Lemon"
+   ]
+  },
+  {
+   "category": "Things that make noise",
+   "words": [
+    "Alarm clock",
+    "Dog",
+    "Siren",
+    "Vacuum cleaner",
+    "Rooster",
+    "Fireworks"
+   ]
+  },
+  {
+   "category": "Things in a bathroom",
+   "words": [
+    "Toothbrush",
+    "Mirror",
+    "Shower",
+    "Soap",
+    "Towel",
+    "Toilet"
+   ]
+  },
+  {
+   "category": "Wild animals",
+   "words": [
+    "Lion",
+    "Elephant",
+    "Giraffe",
+    "Bear",
+    "Crocodile",
+    "Zebra"
+   ]
+  },
+  {
+   "category": "Things you find in a pocket",
+   "words": [
+    "Phone",
+    "Keys",
+    "Coins",
+    "Tissue",
+    "Chewing gum",
+    "Receipt"
+   ]
+  },
+  {
+   "category": "Places with a queue",
+   "words": [
+    "Airport",
+    "Theme park",
+    "Bank",
+    "Post office",
+    "Cinema",
+    "Supermarket"
+   ]
+  },
+  {
+   "category": "Drinks",
+   "words": [
+    "Coffee",
+    "Tea",
+    "Lemonade",
+    "Milk",
+    "Smoothie",
+    "Hot chocolate"
+   ]
+  },
+  {
+   "category": "Things that fly",
+   "words": [
+    "Bat",
+    "Owl",
+    "Bee",
+    "Drone",
+    "Rocket",
+    "Butterfly"
+   ]
+  },
+  {
+   "category": "Tools",
+   "words": [
+    "Hammer",
+    "Saw",
+    "Screwdriver",
+    "Drill",
+    "Ladder",
+    "Tape measure"
+   ]
+  },
+  {
+   "category": "Things in space",
+   "words": [
+    "Star",
+    "Astronaut",
+    "Planet",
+    "Comet",
+    "Black hole",
+    "Satellite"
+   ]
+  },
+  {
+   "category": "Games you play at a table",
+   "words": [
+    "Chess",
+    "Dominoes",
+    "Cards",
+    "Bingo",
+    "Jigsaw",
+    "Darts"
+   ]
+  },
+  {
+   "category": "Things made of paper",
+   "words": [
+    "Book",
+    "Newspaper",
+    "Money",
+    "Map",
+    "Envelope",
+    "Origami"
+   ]
+  },
+  {
+   "category": "Storybook characters",
+   "words": [
+    "Dragon",
+    "Princess",
+    "Wizard",
+    "Giant",
+    "Pirate",
+    "Mermaid"
+   ]
+  },
+  {
+   "category": "Things in a park",
+   "words": [
+    "Bench",
+    "Swing",
+    "Pond",
+    "Duck",
+    "Tree",
+    "Picnic"
+   ]
+  },
+  {
+   "category": "Breakfast food",
+   "words": [
+    "Cereal",
+    "Pancakes",
+    "Toast",
+    "Eggs",
+    "Bacon",
+    "Yogurt"
+   ]
+  },
+  {
+   "category": "Weather",
+   "words": [
+    "Snow",
+    "Fog",
+    "Tornado",
+    "Rain",
+    "Sunshine",
+    "Hail"
+   ]
+  },
+  {
+   "category": "Things that are hot",
+   "words": [
+    "Volcano",
+    "Sauna",
+    "Campfire",
+    "Soup",
+    "Desert",
+    "Iron"
+   ]
+  },
+  {
+   "category": "Things you can lose",
+   "words": [
+    "Keys",
+    "Tooth",
+    "Temper",
+    "Wallet",
+    "Bet",
+    "Umbrella"
+   ]
+  },
+  {
+   "category": "Vegetables",
+   "words": [
+    "Carrot",
+    "Onion",
+    "Broccoli",
+    "Potato",
+    "Corn",
+    "Mushroom"
+   ]
+  },
+  {
+   "category": "Things you do on your day off",
+   "words": [
+    "Nap",
+    "Shopping",
+    "Swimming",
+    "Baking",
+    "Hiking",
+    "Gaming"
+   ]
+  },
+  {
+   "category": "Things at a wedding",
+   "words": [
+    "Ring",
+    "Cake",
+    "Dress",
+    "Dancing",
+    "Speech",
+    "Flowers"
+   ]
+  },
+  {
+   "category": "Sea creatures",
+   "words": [
+    "Octopus",
+    "Whale",
+    "Jellyfish",
+    "Crab",
+    "Dolphin",
+    "Seahorse"
+   ]
+  },
+  {
+   "category": "Things that go up and down",
+   "words": [
+    "Elevator",
+    "Yo-yo",
+    "Seesaw",
+    "Temperature",
+    "Trampoline",
+    "Escalator"
+   ]
+  }
+ ]
+}

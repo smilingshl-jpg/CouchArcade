@@ -1,0 +1,869 @@
+{
+ "facts": [
+  {
+   "text": "A group of flamingos is called a ____.",
+   "answer": "flamboyance",
+   "also": [],
+   "decoys": [
+    "blush",
+    "parade",
+    "sunset",
+    "ballet"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Flamingo",
+   "proof": "is called a \"flamboyance\""
+  },
+  {
+   "text": "The national animal of Scotland is the ____.",
+   "answer": "unicorn",
+   "also": [],
+   "decoys": [
+    "red deer",
+    "highland cow",
+    "golden eagle",
+    "wildcat"
+   ],
+   "source": "https://en.wikipedia.org/wiki/National_symbols_of_Scotland",
+   "proof": "unicorn is the national animal of Scotland"
+  },
+  {
+   "text": "Wombat droppings are shaped like ____.",
+   "answer": "cubes",
+   "also": [
+    "cube",
+    "squares",
+    "boxes",
+    "dice",
+    "blocks"
+   ],
+   "decoys": [
+    "stars",
+    "doughnuts",
+    "commas",
+    "bananas"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Wombat",
+   "proof": "cube-shaped faeces"
+  },
+  {
+   "text": "An octopus has three ____.",
+   "answer": "hearts",
+   "also": [
+    "heart"
+   ],
+   "decoys": [
+    "stomachs",
+    "tongues",
+    "noses",
+    "tails"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Octopus",
+   "proof": "three hearts"
+  },
+  {
+   "text": "The inventors of bubble wrap first tried to sell it as ____.",
+   "answer": "wallpaper",
+   "also": [
+    "wall paper"
+   ],
+   "decoys": [
+    "pool covers",
+    "baby blankets",
+    "ceiling tiles",
+    "raincoats"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Bubble_Wrap_%28brand%29",
+   "proof": "originally tried to sell as wallpaper"
+  },
+  {
+   "text": "Nintendo started in 1889. Its first product was ____.",
+   "answer": "playing cards",
+   "also": [
+    "cards",
+    "hanafuda cards",
+    "hanafuda",
+    "card games"
+   ],
+   "decoys": [
+    "umbrellas",
+    "paper fans",
+    "sewing machines",
+    "toy trains"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Nintendo",
+   "proof": "produce handmade hanafuda playing cards"
+  },
+  {
+   "text": "Botanically speaking, a banana is a kind of ____.",
+   "answer": "berry",
+   "also": [
+    "berries"
+   ],
+   "decoys": [
+    "root",
+    "nut",
+    "seed pod",
+    "cactus"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Banana",
+   "proof": "botanically a berry"
+  },
+  {
+   "text": "In 1932 the Australian army went out with machine guns to fight ____.",
+   "answer": "emus",
+   "also": [
+    "emu",
+    "birds"
+   ],
+   "decoys": [
+    "kangaroos",
+    "rabbits",
+    "wild camels",
+    "crocodiles"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Emu_War",
+   "proof": "cull the emus"
+  },
+  {
+   "text": "In 1919 a deadly flood of ____ swept through part of Boston.",
+   "answer": "molasses",
+   "also": [
+    "syrup",
+    "treacle"
+   ],
+   "decoys": [
+    "beer",
+    "milk",
+    "vinegar",
+    "whale oil"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Great_Molasses_Flood",
+   "proof": "wall of syrup surging"
+  },
+  {
+   "text": "In 1518 people in Strasbourg were struck by a strange plague that made them ____.",
+   "answer": "dance",
+   "also": [
+    "dancing",
+    "dance uncontrollably",
+    "keep dancing",
+    "dance nonstop"
+   ],
+   "decoys": [
+    "laugh",
+    "bark like dogs",
+    "sleepwalk",
+    "sing"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Dancing_plague_of_1518",
+   "proof": "case of dancing mania"
+  },
+  {
+   "text": "Con artist Victor Lustig is known as the man who sold the ____ twice.",
+   "answer": "Eiffel Tower",
+   "also": [],
+   "decoys": [
+    "Mona Lisa",
+    "Brooklyn Bridge",
+    "Arc de Triomphe",
+    "Colosseum"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Victor_Lustig",
+   "proof": "the man who sold the Eiffel Tower twice"
+  },
+  {
+   "text": "Bluetooth is named after a 10th-century ____.",
+   "answer": "king",
+   "also": [
+    "viking king",
+    "danish king",
+    "viking",
+    "king harald"
+   ],
+   "decoys": [
+    "pirate",
+    "dentist",
+    "warship",
+    "blacksmith"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Bluetooth",
+   "proof": "10th-century Danish king Harald Bluetooth"
+  },
+  {
+   "text": "The man who designed the Pringles packaging had some of his ashes buried in a ____.",
+   "answer": "Pringles can",
+   "also": [
+    "pringles tube",
+    "can of pringles",
+    "pringles container",
+    "pringles tin",
+    "pringles packet",
+    "chip can"
+   ],
+   "decoys": [
+    "potato field",
+    "cookie jar",
+    "coffee tin",
+    "golf bag"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Fred_Baur",
+   "proof": "ashes were buried in a Pringles can"
+  },
+  {
+   "text": "From 1900 to 1920, the Summer Olympics included a team event in ____.",
+   "answer": "tug of war",
+   "also": [
+    "tug o war",
+    "rope pulling"
+   ],
+   "decoys": [
+    "sack racing",
+    "pie eating",
+    "arm wrestling",
+    "tree felling"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Tug_of_war_at_the_Summer_Olympics",
+   "proof": "every Olympiad from 1900 to 1920"
+  },
+  {
+   "text": "Three-toed sloths climb down to the ground about once a week to ____.",
+   "answer": "poop",
+   "also": [
+    "poo",
+    "pee",
+    "defecate",
+    "urinate",
+    "go to the toilet",
+    "go to the bathroom",
+    "use the toilet",
+    "use the bathroom",
+    "go toilet"
+   ],
+   "decoys": [
+    "sunbathe",
+    "wrestle",
+    "sing",
+    "wash"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Sloth",
+   "proof": "go to the ground to urinate and defecate about once a week"
+  },
+  {
+   "text": "The shortest war in recorded history is usually said to have lasted 38 ____.",
+   "answer": "minutes",
+   "also": [
+    "minute"
+   ],
+   "decoys": [
+    "hours",
+    "days",
+    "seconds",
+    "weeks"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Anglo-Zanzibar_War",
+   "proof": "38-minute duration is the most often quoted"
+  },
+  {
+   "text": "Monowi, Nebraska has one resident. She is the mayor, the clerk, the treasurer and the ____.",
+   "answer": "librarian",
+   "also": [
+    "library"
+   ],
+   "decoys": [
+    "sheriff",
+    "postmaster",
+    "firefighter",
+    "priest"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Monowi%2C_Nebraska",
+   "proof": "serves as its mayor, librarian, clerk, and treasurer"
+  },
+  {
+   "text": "The dot on top of a small letter i is called a ____.",
+   "answer": "tittle",
+   "also": [],
+   "decoys": [
+    "speck",
+    "pip",
+    "dottle",
+    "crumb"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Tittle",
+   "proof": "dot on top of lowercase i and j"
+  },
+  {
+   "text": "The plastic tip on the end of a shoelace has a name: the ____.",
+   "answer": "aglet",
+   "also": [
+    "aiglet"
+   ],
+   "decoys": [
+    "nib",
+    "lacelet",
+    "tiplet",
+    "spindle"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Aglet",
+   "proof": "attached at each end of a shoelace"
+  },
+  {
+   "text": "One kind of ____ is known as biologically immortal.",
+   "answer": "jellyfish",
+   "also": [
+    "jelly fish"
+   ],
+   "decoys": [
+    "tortoise",
+    "snail",
+    "shark",
+    "beetle"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Turritopsis_dohrnii",
+   "proof": "commonly known as the immortal jellyfish"
+  },
+  {
+   "text": "The Caesar salad was invented in ____.",
+   "answer": "Mexico",
+   "also": [
+    "tijuana",
+    "tijuana mexico"
+   ],
+   "decoys": [
+    "Rome",
+    "France",
+    "Las Vegas",
+    "Greece"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Caesar_salad",
+   "proof": "Tijuana, Mexico"
+  },
+  {
+   "text": "Hawaiian pizza was invented in ____.",
+   "answer": "Canada",
+   "also": [
+    "ontario",
+    "ontario canada",
+    "chatham"
+   ],
+   "decoys": [
+    "Hawaii",
+    "Italy",
+    "Germany",
+    "New Zealand"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Hawaiian_pizza",
+   "proof": "pizza invented in Canada"
+  },
+  {
+   "text": "Machine-spun cotton candy was invented in 1897 by a confectioner and a ____.",
+   "answer": "dentist",
+   "also": [],
+   "decoys": [
+    "beekeeper",
+    "priest",
+    "hairdresser",
+    "barber"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Cotton_candy",
+   "proof": "invented in 1897 by dentist"
+  },
+  {
+   "text": "Barbie's middle name is ____.",
+   "answer": "Millicent",
+   "also": [],
+   "decoys": [
+    "Gertrude",
+    "Eleanor",
+    "Dolores",
+    "Penelope"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Barbie",
+   "proof": "Barbara Millicent Roberts"
+  },
+  {
+   "text": "The first toy ever advertised on television was ____.",
+   "answer": "Mr. Potato Head",
+   "also": [
+    "potato head",
+    "mister potato head",
+    "mr potatohead"
+   ],
+   "decoys": [
+    "the Slinky",
+    "the yo-yo",
+    "Barbie",
+    "the teddy bear"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Mr._Potato_Head",
+   "proof": "first toy advertised on television"
+  },
+  {
+   "text": "Play-Doh was first made as a ____.",
+   "answer": "wallpaper cleaner",
+   "also": [
+    "wallpaper",
+    "cleaner",
+    "cleaning putty",
+    "wall cleaner",
+    "cleaning product"
+   ],
+   "decoys": [
+    "window sealant",
+    "denture glue",
+    "pie filling",
+    "fishing bait"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Play-Doh",
+   "proof": "as a wallpaper cleaner in the 1930s"
+  },
+  {
+   "text": "The Frisbee got its name from a company that made ____.",
+   "answer": "pies",
+   "also": [
+    "pie",
+    "baked goods"
+   ],
+   "decoys": [
+    "plates",
+    "hats",
+    "dog food",
+    "hubcaps"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Frisbee",
+   "proof": "pie manufacturer Frisbie Pie Company"
+  },
+  {
+   "text": "For 20 years, the honorary mayor of Talkeetna, Alaska was a ____.",
+   "answer": "cat",
+   "also": [
+    "kitten",
+    "tomcat"
+   ],
+   "decoys": [
+    "moose",
+    "goat",
+    "sled dog",
+    "parrot"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Stubbs_%28cat%29",
+   "proof": "a cat who was the honorary mayor of Talkeetna"
+  },
+  {
+   "text": "The Norwegian army once knighted a ____.",
+   "answer": "penguin",
+   "also": [
+    "king penguin"
+   ],
+   "decoys": [
+    "reindeer",
+    "puffin",
+    "goat",
+    "walrus"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Nils_Olav",
+   "proof": "first penguin to receive such an honour in the Norwegian Army"
+  },
+  {
+   "text": "In 2011 and 2012, thieves in Quebec stole millions of dollars' worth of ____.",
+   "answer": "maple syrup",
+   "also": [
+    "syrup"
+   ],
+   "decoys": [
+    "hockey cards",
+    "cheese",
+    "lobster",
+    "snow shovels"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Great_Canadian_Maple_Syrup_Heist",
+   "proof": "contents of 9,571 barrels"
+  },
+  {
+   "text": "Bhutan launched its first ____ in 1999.",
+   "answer": "television channel",
+   "also": [
+    "tv channel",
+    "tv station",
+    "television station",
+    "television",
+    "tv",
+    "tv show"
+   ],
+   "decoys": [
+    "airline",
+    "cinema",
+    "postage stamp",
+    "radio station"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Bhutan_Broadcasting_Service",
+   "proof": "first television channel of Bhutan"
+  },
+  {
+   "text": "Frank Epperson said he made his first ice pop by accident, aged ____.",
+   "answer": "11",
+   "also": [
+    "eleven"
+   ],
+   "decoys": [
+    "7",
+    "34",
+    "62",
+    "19"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Ice_pop",
+   "proof": "in 1905, at the age of 11"
+  },
+  {
+   "text": "Crime writer Agatha Christie was one of the first Britons to ____ standing up.",
+   "answer": "surf",
+   "also": [
+    "surfing",
+    "surfboard"
+   ],
+   "decoys": [
+    "ski",
+    "water-ski",
+    "sail",
+    "ride a horse"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Agatha_Christie",
+   "proof": "among the first Britons to surf standing up"
+  },
+  {
+   "text": "Butterflies can taste things with their ____.",
+   "answer": "feet",
+   "also": [
+    "foot",
+    "legs",
+    "toes"
+   ],
+   "decoys": [
+    "wings",
+    "belly",
+    "eyes",
+    "back"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Butterfly",
+   "proof": "on the palps and on the feet"
+  },
+  {
+   "text": "A narwhal's long tusk is really a ____.",
+   "answer": "tooth",
+   "also": [
+    "teeth",
+    "canine tooth",
+    "canine"
+   ],
+   "decoys": [
+    "horn",
+    "bone",
+    "nose",
+    "whisker"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Narwhal",
+   "proof": "which is a canine tooth"
+  },
+  {
+   "text": "Under all that fur, a polar bear's skin is ____.",
+   "answer": "black",
+   "also": [],
+   "decoys": [
+    "pink",
+    "white",
+    "blue",
+    "striped"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Polar_bear",
+   "proof": "with black skin"
+  },
+  {
+   "text": "Every year at Cooper's Hill in England, people race down a steep hill chasing a ____.",
+   "answer": "wheel of cheese",
+   "also": [
+    "cheese",
+    "cheese wheel",
+    "round of cheese",
+    "double gloucester",
+    "rolling cheese"
+   ],
+   "decoys": [
+    "barrel",
+    "pig",
+    "tractor tyre",
+    "giant pumpkin"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Cooper%27s_Hill_Cheese-Rolling_and_Wake",
+   "proof": "chasing a wheel of Double Gloucester cheese"
+  },
+  {
+   "text": "Bolivia has no coast, but it does have a ____.",
+   "answer": "navy",
+   "also": [
+    "naval force",
+    "marine force"
+   ],
+   "decoys": [
+    "whaling fleet",
+    "cruise line",
+    "surfing team",
+    "pirate museum"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Bolivian_Navy",
+   "proof": "Landlocked Bolivia"
+  },
+  {
+   "text": "Going by numbers, Lego has been called the world's biggest maker of ____.",
+   "answer": "tires",
+   "also": [
+    "tyres",
+    "tire",
+    "tyre",
+    "rubber tires",
+    "rubber tyres",
+    "wheels"
+   ],
+   "decoys": [
+    "helmets",
+    "doors",
+    "plastic flowers",
+    "tiny hats"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Lego",
+   "proof": "the world's number-one tyre manufacturer"
+  },
+  {
+   "text": "A group of owls is called a ____.",
+   "answer": "parliament",
+   "also": [],
+   "decoys": [
+    "council",
+    "jury",
+    "library",
+    "choir"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Owl",
+   "proof": "is called a \"parliament\""
+  },
+  {
+   "text": "A group of ferrets is called a ____.",
+   "answer": "business",
+   "also": [
+    "busyness"
+   ],
+   "decoys": [
+    "riot",
+    "sock",
+    "committee",
+    "tangle"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Ferret",
+   "proof": "is known as a \"business\""
+  },
+  {
+   "text": "A World War I hero named Cher Ami won a French medal for delivering messages. Cher Ami was a ____.",
+   "answer": "pigeon",
+   "also": [
+    "homing pigeon",
+    "carrier pigeon",
+    "bird",
+    "dove"
+   ],
+   "decoys": [
+    "donkey",
+    "dog",
+    "horse",
+    "ferret"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Cher_Ami",
+   "proof": "awarded the Croix de Guerre"
+  },
+  {
+   "text": "A hotel in Canada's Yukon serves a cocktail with a mummified ____ in it.",
+   "answer": "toe",
+   "also": [
+    "human toe",
+    "big toe"
+   ],
+   "decoys": [
+    "ear",
+    "mouse",
+    "frog",
+    "finger"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Downtown_Hotel",
+   "proof": "mummified toe used in the drink"
+  },
+  {
+   "text": "Every Christmas, a Swedish city builds a giant straw ____, and most years somebody burns it down.",
+   "answer": "goat",
+   "also": [
+    "yule goat",
+    "christmas goat"
+   ],
+   "decoys": [
+    "moose",
+    "Viking",
+    "troll",
+    "horse"
+   ],
+   "source": "https://en.wikipedia.org/wiki/G%C3%A4vle_goat",
+   "proof": "burned to the ground most years since its first appearance"
+  },
+  {
+   "text": "The town of Boring, Oregon is paired with a village in Scotland called ____.",
+   "answer": "Dull",
+   "also": [],
+   "decoys": [
+    "Sleepy",
+    "Grey",
+    "Yawn",
+    "Plain"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Boring%2C_Oregon",
+   "proof": "sister city of the village of Dull, Scotland"
+  },
+  {
+   "text": "Sea otters have the thickest ____ of any animal.",
+   "answer": "fur",
+   "also": [
+    "hair",
+    "coat",
+    "fur coat"
+   ],
+   "decoys": [
+    "skin",
+    "tongue",
+    "eyelids",
+    "bones"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Sea_otter",
+   "proof": "its fur is the densest of any animal"
+  },
+  {
+   "text": "Lake Hillier in Australia is famous for being ____.",
+   "answer": "pink",
+   "also": [
+    "bright pink"
+   ],
+   "decoys": [
+    "purple",
+    "black",
+    "orange",
+    "square"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Lake_Hillier",
+   "proof": "vibrant colour"
+  },
+  {
+   "text": "The World ____ Championships began in Norfolk, England in the 1960s.",
+   "answer": "Snail Racing",
+   "also": [
+    "snail",
+    "snail race",
+    "snails"
+   ],
+   "decoys": [
+    "Duck Herding",
+    "Cow Milking",
+    "Sheep Counting",
+    "Hedge Jumping"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Snail_racing",
+   "proof": "started in Congham, Norfolk"
+  },
+  {
+   "text": "Every August, people race through a peat bog in Wales by ____.",
+   "answer": "snorkelling",
+   "also": [
+    "snorkeling",
+    "snorkel",
+    "swimming",
+    "bog snorkelling"
+   ],
+   "decoys": [
+    "sledging",
+    "hopping",
+    "canoe",
+    "unicycle"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Bog_snorkelling",
+   "proof": "takes place every August Bank Holiday"
+  },
+  {
+   "text": "The world's first webcam was pointed at a ____.",
+   "answer": "coffee pot",
+   "also": [
+    "coffee machine",
+    "coffee maker",
+    "coffee",
+    "pot of coffee",
+    "coffeepot"
+   ],
+   "decoys": [
+    "goldfish",
+    "car park",
+    "printer",
+    "front door"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Trojan_Room_coffee_pot",
+   "proof": "subject of the world's first webcam"
+  },
+  {
+   "text": "Another name for the # sign is the ____.",
+   "answer": "octothorp",
+   "also": [
+    "octothorpe",
+    "octatherp",
+    "hash",
+    "hashtag",
+    "pound sign",
+    "number sign",
+    "pound",
+    "hash sign"
+   ],
+   "decoys": [
+    "quadricross",
+    "gridlet",
+    "tessera",
+    "latticon"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Number_sign",
+   "proof": "The word octothorp"
+  },
+  {
+   "text": "The penny-farthing bicycle is named after two ____.",
+   "answer": "coins",
+   "also": [
+    "british coins",
+    "coin"
+   ],
+   "decoys": [
+    "inventors",
+    "horses",
+    "villages",
+    "clowns"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Penny-farthing",
+   "proof": "British penny and farthing coins"
+  },
+  {
+   "text": "Before pumpkins took over, jack-o'-lanterns were carved from vegetables like the ____.",
+   "answer": "turnip",
+   "also": [
+    "turnips",
+    "rutabaga",
+    "mangelwurzel",
+    "swede",
+    "beet"
+   ],
+   "decoys": [
+    "cucumber",
+    "leek",
+    "cabbage",
+    "carrot"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Jack-o%27-lantern",
+   "proof": "mangelwurzel, rutabaga or turnip"
+  }
+ ]
+}

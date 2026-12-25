@@ -49,6 +49,7 @@ class Room:
         self.lock = threading.Condition()
         self.version = 1
         self.closing = False
+        self.packaged = False             # running as the exe: the TV offers a desktop icon
 
         self.players = {}                 # id -> Player, in join order
         self.by_token = {}
@@ -456,7 +457,7 @@ class Room:
     def tv_state(self):
         state = {
             "v": self.version, "screen": self.screen, "join": self.join, "alts": self.alts,
-            "players": self._people(), "notice": self.notice, "closing": self.closing,
+            "players": self._people(), "notice": self.notice, "closing": self.closing, "packaged": self.packaged,
             "paused": self.paused, "waiting": self.waiting,
             "games": [GAMES[g].tile() for g in GAME_ORDER], "selected": self.selected,
             "leaders": self.board["leaders"], "games_played": self.board["games_played"],

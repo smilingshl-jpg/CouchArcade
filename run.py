@@ -4,17 +4,15 @@ import argparse
 import json
 import logging
 import os
-import subprocess
 import threading
 import time
 import urllib.request
-import webbrowser
-from pathlib import Path
 
 from arcade import netinfo
 from arcade.room import Room
 from arcade.server import ArcadeServer
 from arcade.store import Store, data_dir
+from arcade.windows import keep_awake, open_tv
 
 PORT = 8090
 IDLE_QUIT = 120     # seconds with no TV page and no phones before the program closes itself
@@ -27,22 +25,6 @@ def already_running(port):
             return json.loads(reply.read()).get("app") == "couch-arcade"
     except Exception:
         return False
-
-
-def open_tv(port):
-    """Open the TV screen full screen in Edge's app mode, or the normal browser."""
-    url = f"http://127.0.0.1:{port}/tv"
-    for base in (os.environ.get("ProgramFiles(x86)"), os.environ.get("ProgramFiles")):
-        if not base:
-            continue
-        edge = Path(base) / "Microsoft" / "Edge" / "Application" / "msedge.exe"
-        if edge.is_file():
-            try:
-                subprocess.Popen([str(edge), f"--app={url}", "--start-fullscreen"])
-                return
-            except OSError:
-                break
-    webbrowser.open(url)
 
 
 def main():
@@ -64,6 +46,7 @@ def main():
             open_tv(args.port)
         return
 
+    keep_awake()                            # this thread runs the server until the program closes
     port = netinfo.free_port(args.port)
     room = Room(Store(), speed=args.speed)
     server = ArcadeServer(room, port)

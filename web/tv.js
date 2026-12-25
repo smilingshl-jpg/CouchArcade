@@ -46,14 +46,16 @@ fit();
 async function host(cmd, extra) {
   try {
     const { data } = await postJSON('/api/host', { cmd, ...(extra || {}) });
-    if (data && data.error) flash(data.error);
+    if (data && (data.error || data.message)) flash(data.error || data.message, !data.error);
   } catch (e) { /* the poll loop shows the connection problem */ }
 }
 
 let flashText = '';
 let flashTimer = null;
-function flash(text) {
+let flashGood = false;
+function flash(text, good) {
   flashText = text;
+  flashGood = !!good;
   clearTimeout(flashTimer);
   flashTimer = setTimeout(() => { flashText = ''; render(); }, 4000);
   render();
@@ -131,11 +133,12 @@ function cabinet() {
             : h('button', { class: 'big-btn', disabled: true }, 'Coming in a later update')),
         h('div', { class: 'host-row' },
           h('button', { class: 'ghost', onclick: () => host('quit') }, 'Quit'),
+          state.packaged && !confirmReset ? h('button', { class: 'ghost', onclick: () => host('shortcut') }, 'Desktop icon') : null,
           h('div', { class: 'grow' }),
           confirmReset
             ? [h('button', { class: 'ghost warn', onclick: () => { confirmReset = false; host('reset_leaderboard'); } }, 'Yes, clear wins'),
               h('button', { class: 'ghost', onclick: () => { confirmReset = false; render(); } }, 'Cancel')]
-            : h('button', { class: 'ghost', onclick: () => { confirmReset = true; render(); } }, 'Reset leaderboard')))));
+            : h('button', { class: 'ghost', onclick: () => { confirmReset = true; render(); } }, 'Reset wins')))));
 }
 
 function lobby() {
@@ -263,7 +266,7 @@ function render() {
   if (offlineSince !== null) {
     extras.push(h('div', { class: 'banner bad' }, 'Lost the game program. Trying again…'));
   } else if (flashText) {
-    extras.push(h('div', { class: 'banner bad' }, flashText));
+    extras.push(h('div', { class: 'banner' + (flashGood ? '' : ' bad') }, flashText));
   } else if (state.notice) {
     extras.push(h('div', { class: 'banner' }, state.notice,
       h('button', { class: 'ghost', onclick: () => host('dismiss') }, 'OK')));

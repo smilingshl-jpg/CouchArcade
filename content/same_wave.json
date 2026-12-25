@@ -1,0 +1,244 @@
+{
+ "scales": [
+  [
+   "Cold",
+   "Hot"
+  ],
+  [
+   "Useless",
+   "Useful"
+  ],
+  [
+   "Boring",
+   "Exciting"
+  ],
+  [
+   "Cheap",
+   "Expensive"
+  ],
+  [
+   "Bad smell",
+   "Good smell"
+  ],
+  [
+   "Easy to spell",
+   "Hard to spell"
+  ],
+  [
+   "Quiet",
+   "Loud"
+  ],
+  [
+   "Small",
+   "Huge"
+  ],
+  [
+   "Not scary",
+   "Terrifying"
+  ],
+  [
+   "Bad pet",
+   "Great pet"
+  ],
+  [
+   "Needs no skill",
+   "Needs lots of skill"
+  ],
+  [
+   "Ugly",
+   "Beautiful"
+  ],
+  [
+   "Slow",
+   "Fast"
+  ],
+  [
+   "Soft",
+   "Hard"
+  ],
+  [
+   "Bad for you",
+   "Good for you"
+  ],
+  [
+   "Forgettable",
+   "Unforgettable"
+  ],
+  [
+   "For kids",
+   "For adults"
+  ],
+  [
+   "Bad gift",
+   "Perfect gift"
+  ],
+  [
+   "Old-fashioned",
+   "Modern"
+  ],
+  [
+   "Safe",
+   "Dangerous"
+  ],
+  [
+   "Dry",
+   "Wet"
+  ],
+  [
+   "Light",
+   "Heavy"
+  ],
+  [
+   "Common",
+   "Rare"
+  ],
+  [
+   "Bad superpower",
+   "Great superpower"
+  ],
+  [
+   "Messy to eat",
+   "Tidy to eat"
+  ],
+  [
+   "Normal",
+   "Weird"
+  ],
+  [
+   "Easy job",
+   "Hard job"
+  ],
+  [
+   "Sad song",
+   "Happy song"
+  ],
+  [
+   "Smooth",
+   "Rough"
+  ],
+  [
+   "Snack",
+   "Meal"
+  ],
+  [
+   "Underrated",
+   "Overrated"
+  ],
+  [
+   "Relaxing",
+   "Stressful"
+  ],
+  [
+   "Bad first date",
+   "Great first date"
+  ],
+  [
+   "Bitter",
+   "Sweet"
+  ],
+  [
+   "Dull",
+   "Colourful"
+  ],
+  [
+   "Short-lived",
+   "Lasts forever"
+  ],
+  [
+   "Villain",
+   "Hero"
+  ],
+  [
+   "Casual",
+   "Formal"
+  ],
+  [
+   "Waste of time",
+   "Great use of time"
+  ],
+  [
+   "Hard to draw",
+   "Easy to draw"
+  ],
+  [
+   "Worst chore",
+   "Best chore"
+  ],
+  [
+   "Round",
+   "Pointy"
+  ],
+  [
+   "Mildly annoying",
+   "Unforgivable"
+  ],
+  [
+   "Bad breakfast",
+   "Great breakfast"
+  ],
+  [
+   "Nobody owns one",
+   "Everybody owns one"
+  ],
+  [
+   "Mild",
+   "Spicy"
+  ],
+  [
+   "Bad place to nap",
+   "Great place to nap"
+  ],
+  [
+   "Low energy",
+   "High energy"
+  ],
+  [
+   "Hard to find",
+   "Easy to find"
+  ],
+  [
+   "Not a sport",
+   "Definitely a sport"
+  ],
+  [
+   "Bad excuse",
+   "Great excuse"
+  ],
+  [
+   "Guilty pleasure",
+   "Proud of it"
+  ],
+  [
+   "Bad idea at midnight",
+   "Great idea at midnight"
+  ],
+  [
+   "Cute",
+   "Creepy"
+  ],
+  [
+   "Nature",
+   "Made by people"
+  ],
+  [
+   "Fragile",
+   "Unbreakable"
+  ],
+  [
+   "Embarrassing",
+   "Impressive"
+  ],
+  [
+   "Not funny",
+   "Hilarious"
+  ],
+  [
+   "Better alone",
+   "Better with friends"
+  ],
+  [
+   "Ordinary",
+   "Magical"
+  ]
+ ]
+}
