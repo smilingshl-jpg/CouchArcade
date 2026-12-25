@@ -11,7 +11,16 @@ const store = {
   get(key) { try { return localStorage.getItem('ca_' + key); } catch (e) { return null; } },
   set(key, value) { try { localStorage.setItem('ca_' + key, value); } catch (e) { /* not saved */ } },
   del(key) { try { localStorage.removeItem('ca_' + key); } catch (e) { /* nothing to remove */ } },
+  // Half-typed answers belong to one game. When a new game starts, the old ones go.
+  dropDrafts(keep) {
+    try {
+      Object.keys(localStorage).filter((k) => k.startsWith('ca_draft_') && !k.startsWith('ca_draft_' + keep))
+        .forEach((k) => localStorage.removeItem(k));
+    } catch (e) { /* nothing to remove */ }
+  },
 };
+const draftKey = (key) => `draft_${state.run}_${key}`;
+let run = null;
 
 let token = store.get('token');
 let state = null;
@@ -22,6 +31,7 @@ let running = 0;                 // changes whenever the poll loop is restarted
 let shown = '';                  // what is currently drawn, so typing is not interrupted
 let pending = null;              // an answer or vote that is still being sent
 let sentKeys = {};               // when each answer was sent, by key
+let tapped = null;               // the last Charades word tapped, until the next word arrives
 
 const join = { name: store.get('name') || '', color: store.get('color') || PALETTE[Math.floor(Math.random() * PALETTE.length)],
   error: '', reclaim: null, busy: false };
@@ -58,6 +68,7 @@ async function loop(mine) {
       if (!reply.ok) throw new Error('bad reply');
       state = await reply.json();
       version = state.v;
+      if (state.run !== run) { run = state.run; sentKeys = {}; store.dropDrafts(run); }
       offlineSince = null;
       wait = 400;
       timerEnds = state.remaining != null && !state.paused && !state.waiting
@@ -82,7 +93,8 @@ function start() {
 // Send an answer or a vote. Keeps trying until the server says it has it.
 // The id stays the same for every try, so the server never counts it twice.
 async function send(data) {
-  const action = { id: newId(), token, data };
+  // sid says which slide this answers, so a late retry can never count on the next one.
+  const action = { id: newId(), token, data: state.sid ? { ...data, sid: state.sid } : data };
   pending = action;
   render(true);
   let wait = 400;
@@ -91,9 +103,8 @@ async function send(data) {
       const { status } = await postJSON('/api/action', action);
       if (status === 410) { pending = null; return; }
       if (status === 200) {
-        if (data.kind === 'text') {
+        if (data.kind === 'text' || data.kind === 'slide') {
           sentKeys[data.key] = Date.now();
-          store.del('draft_' + data.key);
           setTimeout(() => render(true), 1600);   // if the server did not take it, show the box again
         }
         pending = null;
@@ -108,6 +119,18 @@ async function send(data) {
       wait = Math.min(wait * 1.6, 3000);
     }
   }
+}
+
+// Shows a dial moving on the TV while the finger is still down. Losing one of these does not matter.
+let lastDrag = 0;
+let dragLater = null;
+function drag(key, value) {
+  clearTimeout(dragLater);
+  const go = () => {
+    lastDrag = Date.now();
+    postJSON('/api/action', { id: newId(), token, data: { kind: 'drag', key, value, sid: state.sid } }).catch(() => {});
+  };
+  if (Date.now() - lastDrag > 250) go(); else dragLater = setTimeout(go, 260);
 }
 
 async function doJoin(reclaim) {
@@ -193,35 +216,80 @@ function gameScreen() {
     const count = h('div', { class: 'count' }, '');
     const box = h('textarea', { class: 'field', id: 'answer', maxlength: screen.max, placeholder: screen.placeholder || '',
       'aria-label': 'Your answer', enterkeyhint: 'send' });
-    box.value = store.get('draft_' + key) || '';
+    box.value = store.get(draftKey(key)) || '';
     const button = h('button', { class: 'send' }, screen.button || 'SEND');
     const refresh = () => {
       count.textContent = `${box.value.length} / ${screen.max}`;
       button.disabled = !box.value.trim();
     };
     const submit = () => { const value = box.value.trim(); if (value) send({ kind: 'text', key, value }); };
-    box.addEventListener('input', () => { store.set('draft_' + key, box.value); refresh(); });
+    box.addEventListener('input', () => { store.set(draftKey(key), box.value); refresh(); });
     box.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
     button.addEventListener('click', submit);
     refresh();
     if (screen.title) parts.push(h('h2', { class: 'p-title' }, screen.title));
-    parts.push(h('div', { class: 'p-text' }, screen.text), box, count, button);
+    if (screen.meter) parts.push(meter(screen.meter));
+    parts.push(h('div', { class: 'p-text' }, screen.text));
+    if (screen.problem) parts.push(h('div', { class: 'problem', role: 'alert' }, screen.problem));
+    parts.push(box, count, button);
+    if (screen.note) parts.push(h('div', { class: 'p-note' }, screen.note));
+    return parts;
+  }
+  if (screen.type === 'slider') {
+    const key = screen.key;
+    if ((sentKeys[key] && Date.now() - sentKeys[key] < 1500) || (pending && pending.data.key === key)) {
+      parts.push(h('h2', { class: 'p-title' }, 'Sending…'), h('div', { class: 'wait-box' }, 'Hold on a second.'));
+      return parts;
+    }
+    const saved = store.get(draftKey(key));
+    const value = h('div', { class: 'dial-value' }, '');
+    const dial = h('input', { class: 'dial', id: 'dial', type: 'range', min: 0, max: 100, step: 1, 'aria-label': screen.title });
+    dial.value = saved === null ? 50 : saved;
+    const button = h('button', { class: 'send', onclick: () => send({ kind: 'slide', key, value: Number(dial.value) }) }, '');
+    const refresh = () => {
+      value.textContent = dial.value + screen.unit;
+      button.textContent = screen.unit ? `${screen.button} ${dial.value}${screen.unit}` : screen.button;
+      dial.style.setProperty('--at', dial.value + '%');
+    };
+    dial.addEventListener('input', () => {
+      store.set(draftKey(key), dial.value);
+      refresh();
+      if (screen.live) drag(key, Number(dial.value));
+    });
+    refresh();
+    parts.push(h('h2', { class: 'p-title' }, screen.title));
+    if (screen.text) parts.push(h('div', { class: 'p-text' }, screen.text));
+    if (screen.unit) parts.push(value);
+    parts.push(dial, h('div', { class: 'm-ends' }, h('span', {}, screen.left), h('span', {}, screen.right)), button);
     if (screen.note) parts.push(h('div', { class: 'p-note' }, screen.note));
     return parts;
   }
   if (screen.type === 'choice') {
-    const picked = pending && pending.data.kind === 'pick' ? pending.data.value : screen.picked;
+    const counted = screen.key != null;      // every tap counts here, so one tap per word
+    const mark = `${state.sid}:${screen.key}`;
+    const locked = counted && (pending !== null || tapped === mark);
+    const picked = !counted && pending && pending.data.kind === 'pick' ? pending.data.value : screen.picked;
+    const pick = (id) => {
+      if (!counted) { send({ kind: 'pick', value: id }); return; }
+      if (pending || tapped === mark) return;
+      tapped = mark;
+      send({ kind: 'pick', value: id, key: screen.key });
+    };
     const single = screen.options.length === 1;
     if (screen.title) parts.push(h('h2', { class: 'p-title' }, screen.title));
+    if (screen.big) parts.push(h('div', { class: 'p-word' + (locked ? ' gone' : '') }, screen.big));
     if (screen.text) parts.push(h('div', { class: 'p-plain' }, screen.text));
-    for (const option of screen.options) {
-      parts.push(h('button', {
-        class: 'opt' + (single ? ' main' : '') + (picked === option.id ? ' on' : ''),
-        'aria-pressed': picked === option.id ? 'true' : 'false',
-        onclick: () => send({ kind: 'pick', value: option.id }),
-      }, option.label));
+    parts.push(h('div', { class: 'opts' + (screen.cols === 2 ? ' two' : '') }, screen.options.map((option) => h('button', {
+      class: 'opt' + (single && !counted ? ' main' : '') + (picked === option.id ? ' on' : ''),
+      'aria-pressed': picked === option.id ? 'true' : 'false', disabled: locked,
+      onclick: () => pick(option.id),
+    }, option.label))));
+    if (screen.extra.length) {
+      parts.push(h('div', { class: 'extras' }, screen.extra.map((option) => h('button', {
+        class: 'quiet', disabled: locked, onclick: () => pick(option.id),
+      }, option.label))));
     }
-    if (picked && !single) parts.push(h('div', { class: 'p-note', style: { color: 'var(--teal)' } }, 'Vote locked in.'));
+    if (picked && !single && screen.done) parts.push(h('div', { class: 'p-note', style: { color: 'var(--teal)' } }, screen.done));
     if (screen.note) parts.push(h('div', { class: 'p-note' }, screen.note));
     return parts;
   }

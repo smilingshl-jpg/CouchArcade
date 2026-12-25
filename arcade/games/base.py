@@ -15,7 +15,7 @@ PLACES = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th",
 
 
 class Slide:
-    def __init__(self, tv, seconds=None, phone=None, on_action=None, need=(), final=False):
+    def __init__(self, tv, seconds=None, phone=None, on_action=None, need=(), final=False, quorum=None):
         self.tv = tv                # dict, or a function returning one (for live updates)
         self.seconds = seconds      # None = no timer
         self.phone = phone          # function(player) -> phone screen dict
@@ -24,6 +24,8 @@ class Slide:
         self.done = set()           # player ids who have acted
         self.final = final          # the winner slide: waits for Play again / Back to games
         self.graced = False         # the timer was already extended once for a dropped player
+        self.quorum = quorum        # connected phones needed to keep going (None = the game's minimum)
+        self.age = 0.0              # seconds this slide has been running
 
     def tv_view(self):
         return dict(self.tv() if callable(self.tv) else self.tv)
@@ -38,15 +40,45 @@ def info(title, text="", label=""):
     return {"type": "info", "title": title, "text": text, "label": label}
 
 
-def text_box(key, prompt, title="", label="", placeholder="", max_len=80, button="SEND", note=""):
+def text_box(key, prompt, title="", label="", placeholder="", max_len=80, button="SEND", note="",
+             problem="", meter=None):
+    """problem: why the last answer was not taken. meter: a scale to draw above the box."""
     return {"type": "text", "key": key, "title": title, "text": prompt, "label": label,
-            "placeholder": placeholder, "max": max_len, "button": button, "note": note}
+            "placeholder": placeholder, "max": max_len, "button": button, "note": note,
+            "problem": problem, "meter": meter}
 
 
-def choice(options, title="", text="", label="", picked=None, note=""):
-    """options: list of (id, label)."""
-    return {"type": "choice", "title": title, "text": text, "label": label, "note": note,
-            "picked": picked, "options": [{"id": str(i), "label": lab} for i, lab in options]}
+def choice(options, title="", text="", label="", picked=None, note="", done="Vote locked in.",
+           key=None, big="", cols=1, extra=()):
+    """options: list of (id, label). big: one word shown huge. extra: quieter buttons underneath.
+
+    key: for screens where every tap counts (Charades). The phone sends it back, so a double
+    tap that arrives late can be told apart from a tap on the next word.
+    """
+    return {"type": "choice", "title": title, "text": text, "label": label, "note": note, "done": done,
+            "picked": picked, "key": key, "big": big, "cols": cols,
+            "options": [{"id": str(i), "label": lab} for i, lab in options],
+            "extra": [{"id": str(i), "label": lab} for i, lab in extra]}
+
+
+def slider(key, title, text="", label="", left="0%", right="100%", button="LOCK IN", unit="", live=False, note=""):
+    """A dial from 0 to 100. live: the phone also reports while the finger is still moving."""
+    return {"type": "slider", "key": key, "title": title, "text": text, "label": label, "left": left,
+            "right": right, "button": button, "unit": unit, "live": live, "note": note}
+
+
+def slider_value(data, key, kind="slide"):
+    """The 0-100 number in an action from slider(key), or None if it is something else."""
+    value = data.get("value")
+    if data.get("kind") != kind or data.get("key") != key or isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    if not 0 <= value <= 100:                       # also false for NaN
+        return None
+    return int(round(value))
+
+
+def plural(count, word):
+    return f"{count} {word}" + ("" if count == 1 else "s")
 
 
 def clean_text(value, max_len):
@@ -72,6 +104,8 @@ class Game:
     how = ()             # three short "how to play" steps
     min_players = 3
     max_players = 8
+    min_present = None   # connected phones needed while playing (None = min_players)
+    rest = "vote"        # what people past max_players do
     minutes = 15
     wave = 1
     ready = True
@@ -90,7 +124,7 @@ class Game:
     def tile(cls):
         return {"id": cls.id, "name": cls.name, "mono": cls.mono, "badge": cls.badge, "meta": cls.meta,
                 "pitch": cls.pitch, "wave": cls.wave, "ready": cls.ready,
-                "min": cls.min_players, "max": cls.max_players}
+                "min": cls.min_players, "max": cls.max_players, "rest": cls.rest}
 
     def flow(self):
         raise NotImplementedError
@@ -98,6 +132,11 @@ class Game:
     # ---- people ----
     def pname(self, pid):
         return self.room.player_name(pid)
+
+    def names(self, pids):
+        """"Maya", "Maya and Alex", "Maya, Alex and Leo"."""
+        names = [self.pname(pid) for pid in pids]
+        return " and ".join([", ".join(names[:-1]), names[-1]]) if len(names) > 1 else "".join(names)
 
     def pcolor(self, pid):
         return self.room.player_color(pid)
@@ -156,6 +195,28 @@ class Game:
         if player.id not in self.scores:
             return info("Scores", "You are in the audience. Your votes still count.")
         return info(f"{self.scores[player.id]:,} points", f"You are {PLACES[self.place_of(player.id) - 1]}.", "SCORES")
+
+    # ---- games where players take turns ----
+    def turns(self, rounds=1, most=None):
+        """Yield (number, total, pid) for each turn, saving a resume point before every one."""
+        order = self.progress.get("order")
+        if not order:
+            order = []
+            for _ in range(rounds):
+                lap = list(self.players)
+                self.rng.shuffle(lap)
+                if order and len(lap) > 1 and lap[0] == order[-1]:    # nobody goes twice in a row
+                    lap.append(lap.pop(0))
+                order += lap
+            order = order[:most]
+        for i in range(int(self.progress.get("turn", 0)), len(order)):
+            self.checkpoint(turn=i, order=order)
+            yield i + 1, len(order), order[i]
+
+    def turn_passes(self, tag, pid):
+        name = self.pname(pid)
+        return Slide({"tag": tag, "title": "TURN PASSES", "body": f"{name} is away, so the next player goes."},
+                     seconds=4, phone=lambda p: wait("Turn passes", f"{name} is away.", tag))
 
     # ---- slides every game uses ----
     def checkpoint(self, **progress):

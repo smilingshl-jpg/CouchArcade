@@ -7,6 +7,34 @@ let lastSlide = -1;
 let timerEnds = null;       // performance.now() value when the slide timer hits 0
 let offlineSince = null;
 let confirmReset = false;
+let help = false;
+let muted = false;
+try { muted = localStorage.getItem('ca_muted') === '1'; } catch (e) { /* not saved */ }
+
+// Short beeps for the last seconds of a turn, for when nobody is looking at the clock.
+let audio = null;
+let lastBeep = null;
+function beep(pitch, length) {
+  if (muted) return;
+  try {
+    audio = audio || new AudioContext();
+    if (audio.state === 'suspended') audio.resume();
+    const tone = audio.createOscillator();
+    const volume = audio.createGain();
+    tone.frequency.value = pitch;
+    volume.gain.setValueAtTime(0.18, audio.currentTime);
+    volume.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + length);
+    tone.connect(volume).connect(audio.destination);
+    tone.start();
+    tone.stop(audio.currentTime + length);
+  } catch (e) { /* no sound on this PC */ }
+}
+function toggleSound() {
+  muted = !muted;
+  try { localStorage.setItem('ca_muted', muted ? '1' : '0'); } catch (e) { /* not saved */ }
+  if (!muted) beep(880, 0.15);
+  render();
+}
 
 function fit() {
   const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
@@ -60,11 +88,12 @@ function cabinet() {
     onclick: () => host('select', { game: g.id }),
     ondblclick: () => g.ready && host('lobby'),
   },
-    h('div', { class: 'badge display', style: { background: g.badge } }, g.mono),
+    h('div', { class: 'tile-top' },
+      h('div', { class: 'badge display', style: { background: g.badge } }, g.mono),
+      h('div', { class: 'tile-tag' }, g.ready ? 'READY' : 'COMING SOON')),
     h('div', {},
       h('div', { class: 'tile-name display' }, g.name),
-      h('div', { class: 'tile-meta' }, g.meta),
-      h('div', { class: 'tile-tag' }, g.ready ? 'READY' : 'COMING SOON'))));
+      h('div', { class: 'tile-meta' }, g.meta))));
 
   const leaders = state.leaders.length
     ? state.leaders.map((l, i) => h('div', { class: 'leader' },
@@ -133,16 +162,32 @@ function lobby() {
         h('h2', {}, 'Scan to join'),
         h('div', { class: 'qr' }, h('img', { src: '/qr.svg?for=' + encodeURIComponent(state.join), alt: 'QR code to join the game' })),
         h('div', { class: 'addr' }, 'or open ', h('b', {}, state.join), h('br'), 'on the same Wi-Fi as this PC'),
-        state.alts.length ? h('div', { class: 'small' }, 'Not working? Try ' + state.alts.join(' or ')) : null),
+        h('button', { class: 'ghost', onclick: () => { help = true; render(); } }, "Phone can't connect?")),
       h('div', { class: 'players-col' },
         h('div', { class: 'players-head' },
           h('h2', {}, 'Players'),
-          h('div', { class: 'sub', style: { margin: 0 } }, `${here} in · need ${game.min} to start · up to ${game.max} play, the rest vote`)),
+          h('div', { class: 'sub', style: { margin: 0 } }, `${here} in · need ${game.min} to start · up to ${game.max} play${game.max < 16 ? ', the rest ' + game.rest : ''}`)),
         h('div', { class: 'slots' + (many ? ' many' : '') }, slots),
         h('div', { class: 'grow' }),
         h('div', { class: 'host-row' },
           h('div', { class: 'grow sub', style: { margin: 0 } }, 'The first phone to join can also press Start.'),
           h('button', { class: 'start', disabled: !state.lobby.can_start, onclick: () => host('start') }, 'START')))));
+}
+
+function helpPanel() {
+  const step = (n, title, text) => h('div', { class: 'help-step' },
+    h('div', { class: 'display' }, n), h('div', {}, h('b', {}, title), h('div', {}, text)));
+  return h('div', { class: 'overlay' },
+    h('div', { class: 'help' },
+      h('div', { class: 'display' }, "PHONE CAN'T CONNECT?"),
+      step('1', 'Same Wi-Fi', 'The phone must be on the same Wi-Fi as this PC. Mobile data and guest Wi-Fi will not work.'),
+      step('2', 'Type the address', h('span', {}, 'In the phone browser, type ', h('b', {}, 'http://' + state.join),
+        state.alts.length ? ' (or try ' + state.alts.join(' or ') + ')' : '')),
+      step('3', 'Windows blocked it?', 'If Windows asked about Couch Arcade and someone pressed Cancel, phones cannot get in. Press the button below and say Yes.'),
+      h('div', { class: 'host-row' },
+        h('button', { class: 'ghost', onclick: () => host('allow_phones') }, 'Let phones through the firewall'),
+        h('div', { class: 'grow' }),
+        h('button', { class: 'start', style: { fontSize: '18px', padding: '10px 24px' }, onclick: () => { help = false; render(); } }, 'CLOSE'))));
 }
 
 function slideScreen() {
@@ -165,7 +210,8 @@ function slideScreen() {
   const controls = s.final
     ? [h('button', { class: 'ghost', onclick: () => host('menu') }, 'Back to games'),
       h('button', { class: 'start', style: { fontSize: '18px', padding: '10px 22px' }, onclick: () => host('again') }, 'PLAY AGAIN')]
-    : [h('button', { class: 'ghost', onclick: () => host('pause') }, state.paused ? 'Resume (P)' : 'Pause (P)'),
+    : [s.ticks ? h('button', { class: 'ghost', onclick: toggleSound }, muted ? 'Sound off (M)' : 'Sound on (M)') : null,
+      h('button', { class: 'ghost', onclick: () => host('pause') }, state.paused ? 'Resume (P)' : 'Pause (P)'),
       h('button', { class: 'ghost', onclick: () => host('skip') }, 'Skip (Space)'),
       h('button', { class: 'ghost', onclick: () => host('end') }, 'End game')];
 
@@ -178,6 +224,7 @@ function slideScreen() {
     s.body ? h('div', { class: 'body' },
       s.bodyLabel ? h('div', { class: 'body-label' }, s.bodyLabel) : null,
       h('div', { class: 'body-text' }, s.body)) : null,
+    s.meter ? meter(s.meter) : null,
     cards.length ? grid : null,
     h('div', { class: 'grow' }),
     h('div', { class: 'foot' },
@@ -204,7 +251,7 @@ function render() {
   if (state.screen === 'game' && state.waiting) {
     extras.push(h('div', { class: 'overlay' },
       h('div', { class: 'display' }, 'WAITING FOR PLAYERS'),
-      h('p', {}, 'Too many phones have dropped off. The game carries on by itself when they are back.'),
+      h('p', {}, 'Some phones are asleep or have dropped off. Wake them up and the game carries on by itself.'),
       h('p', {}, 'Rejoin at ', h('b', {}, state.join)),
       h('button', { class: 'ghost', onclick: () => host('end') }, 'End game')));
   } else if (state.screen === 'game' && state.paused) {
@@ -212,6 +259,7 @@ function render() {
       h('div', { class: 'display' }, 'PAUSED'),
       h('button', { class: 'ghost', onclick: () => host('pause') }, 'Resume (P)')));
   }
+  if (help && state.screen === 'lobby') extras.push(helpPanel());
   if (offlineSince !== null) {
     extras.push(h('div', { class: 'banner bad' }, 'Lost the game program. Trying again…'));
   } else if (flashText) {
@@ -230,10 +278,19 @@ function tickTimer() {
   const left = (timerEnds - performance.now()) / 1000;
   el.textContent = clock(left);
   el.classList.toggle('low', left <= 5);
+  if (state.slide && state.slide.ticks) {
+    const second = Math.max(0, Math.ceil(left));
+    if (second !== lastBeep) {
+      if (second === 0) beep(220, 0.7); else if (second <= 5) beep(660, 0.12);
+      lastBeep = second;
+    }
+  }
 }
 setInterval(tickTimer, 250);
 
 document.addEventListener('keydown', (event) => {
+  if (event.code === 'KeyM' && !event.repeat) toggleSound();
+  if (event.code === 'Escape' && help) { help = false; render(); }
   if (!state || state.screen !== 'game' || event.repeat) return;
   if (event.code === 'Space') { event.preventDefault(); if (!state.slide.final) host('skip'); }
   if (event.code === 'KeyP') host('pause');

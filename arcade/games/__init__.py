@@ -2,6 +2,7 @@
 
 from .base import Game
 from .caption_battle import CaptionBattle
+from .charades import Charades
 
 
 def coming_soon(game_id, name, mono, badge, meta, pitch, wave=1, low=3, high=8):
@@ -12,6 +13,7 @@ def coming_soon(game_id, name, mono, badge, meta, pitch, wave=1, low=3, high=8):
 
 _ALL = [
     CaptionBattle,
+    Charades,
     coming_soon("fake_facts", "Fake Facts", "FF", "#9db7ff", "3–8 + audience",
                 "A strange true fact with a blank. Write a fake answer that fools everyone, and find the real one."),
     coming_soon("who_said_it", "Who Said It?", "WS", "#f28ab2", "3–10 players",

@@ -16,6 +16,8 @@ AWAY_AFTER = 6.0        # seconds without a request before a player counts as aw
 POLL_HOLD = 6.0         # how long a "what should I show?" request waits for news
 GRACE_SECONDS = 6.0     # extra time, once per slide, when someone just dropped
 RECENT_DROP = 20.0      # "just dropped" means seen within this many seconds
+WAKE_SECONDS = 12.0     # time at the start of a slide for people to wake a phone that went to sleep
+ASLEEP_FOR = 240.0      # a phone quiet for longer than this is not asleep, it has gone
 END_PAUSE = 0.7         # short beat after the last answer before moving on
 FORGET_AFTER = 300.0    # away this long outside a game: removed from the room
 MAX_PLAYERS = 16
@@ -62,6 +64,7 @@ class Room:
         self.flow = None
         self.slide = None
         self.slide_id = 0
+        self.run = secrets.token_hex(4)   # new for every game, so phones drop old half-typed answers
         self.remaining = None
         self.total = None
         self.end_in = None
@@ -212,6 +215,8 @@ class Room:
             if not isinstance(data, dict):
                 return {"ok": True}
             kind, value = data.get("kind"), data.get("value")
+            if self.screen == "game" and "sid" in data and data["sid"] != self.slide_id:
+                return {"ok": True, "late": True}       # a tap meant for a slide that is already over
             try:
                 if self.screen == "lobby":
                     if kind == "pick" and value == "start" and self.is_vip(player.id):
@@ -292,6 +297,7 @@ class Room:
             self.game = self.flow = None
             return "That game could not start."
         self.selected = game_id
+        self.run = secrets.token_hex(4)
         self.screen = "game"
         self.paused = self.waiting = False
         self.resume = None
@@ -387,17 +393,20 @@ class Room:
             slide, game = self.slide, self.game
             if slide.final:
                 return
-            waiting = sum(1 for pid in game.players if pid in conn) < game.min_players
+            waiting = sum(1 for pid in game.players if pid in conn) < self._quorum()
             if waiting != self.waiting:
                 self.waiting = waiting
                 self.bump()
             if self.paused or self.waiting:
                 return
 
+            slide.age += dt
             if slide.need:
                 # Someone whose phone only just dropped still counts, so they get a chance to come back.
+                # So does a phone that fell asleep while its owner watched the TV, for a few seconds.
+                patience = ASLEEP_FOR if slide.age < WAKE_SECONDS * self.speed else RECENT_DROP
                 here = [pid for pid in slide.need if pid in conn or (
-                    pid in self.players and now - self.players[pid].last_seen < RECENT_DROP)]
+                    pid in self.players and now - self.players[pid].last_seen < patience)]
                 if here and all(pid in slide.done for pid in here):
                     if self.end_in is None:
                         self.end_in = END_PAUSE * self.speed
@@ -419,6 +428,15 @@ class Room:
                         self.bump()
                     else:
                         self._advance()
+
+    def _quorum(self):
+        """How many phones must be connected for the clock to run."""
+        slide, game = self.slide, self.game
+        if slide.quorum is not None:
+            return slide.quorum
+        if not slide.need:
+            return 0                    # only watching the TV: phones are allowed to fall asleep
+        return game.min_players if game.min_present is None else game.min_present
 
     def idle_for(self):
         """Seconds since the TV page or any phone was last heard from."""
@@ -459,7 +477,7 @@ class Room:
         return state
 
     def phone_state(self, player):
-        state = {"v": self.version, "screen": None, "sid": 0, "remaining": None,
+        state = {"v": self.version, "screen": None, "sid": 0, "run": self.run, "remaining": None,
                  "paused": self.paused, "waiting": self.waiting, "closing": self.closing,
                  "me": {"name": player.name, "color": player.color}}
         if self.screen == "game" and self.slide:

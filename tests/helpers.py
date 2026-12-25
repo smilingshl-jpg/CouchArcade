@@ -78,6 +78,8 @@ class Party:
                 if screen["type"] == "text":
                     self.act(name, {"kind": "text", "key": screen["key"], "value": f"{text} {name}"})
                 elif screen["type"] == "choice" and not screen.get("picked"):
-                    self.act(name, {"kind": "pick", "value": screen["options"][0]["id"]})
+                    self.act(name, {"kind": "pick", "key": screen["key"], "value": screen["options"][0]["id"]})
+                elif screen["type"] == "slider":
+                    self.act(name, {"kind": "slide", "key": screen["key"], "value": 40})
             self.run(0.2)
         raise AssertionError("the game did not finish")

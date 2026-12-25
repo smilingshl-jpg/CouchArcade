@@ -35,6 +35,26 @@ async function postJSON(path, body) {
   return { status: reply.status, data };
 }
 
+// A scale from left to right: a coloured zone, a fill, and a round marker per person.
+// Used on the TV and, for the clue-giver, on the phone.
+function meter(m) {
+  const lanes = [];                       // last marker in each row, so faces never overlap
+  const markers = [...(m.markers || [])].sort((a, b) => a.pos - b.pos).map((k) => {
+    let lane = lanes.findIndex((last) => k.pos - last >= 5);
+    if (lane < 0) { lane = lanes.length; lanes.push(0); }
+    lanes[lane] = k.pos;
+    return h('div', { class: 'm-mark', style: { left: k.pos + '%', bottom: 8 + lane * 40 + 'px', background: k.color }, title: k.name || '' }, k.initial);
+  });
+  return h('div', { class: 'meter' },
+    markers.length ? h('div', { class: 'm-marks', style: { height: 14 + lanes.length * 40 + 'px' } }, markers) : null,
+    h('div', { class: 'm-bar' },
+      m.fill != null ? h('div', { class: 'm-fill', style: { width: m.fill + '%' } }) : null,
+      (m.zones || []).map((z) => h('div', { class: 'm-zone', style: { left: z.from + '%', width: z.to - z.from + '%', background: z.color } })),
+      m.target != null ? h('div', { class: 'm-target', style: { left: m.target + '%' } }) : null),
+    h('div', { class: 'm-ends' }, h('span', {}, m.left), h('span', {}, m.right)),
+    m.caption ? h('div', { class: 'm-caption' }, m.caption) : null);
+}
+
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 function clock(seconds) {
