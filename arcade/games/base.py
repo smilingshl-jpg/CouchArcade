@@ -223,9 +223,9 @@ class Game:
                           "dim": state == "Away"})
         return cards
 
-    def cols(self):
-        """Columns for one face card per player."""
-        count = len(self.players)
+    def cols(self, count=None):
+        """Columns for face cards: one per player, or `count` of them."""
+        count = count or len(self.players)
         return count if count <= 3 else 4 if count in (4, 7, 8) else 3 if count <= 6 else 5 if count <= 10 else 6
 
     def grid(self, count):

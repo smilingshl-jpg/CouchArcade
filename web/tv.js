@@ -242,7 +242,8 @@ function slideScreen() {
     c.img ? art(c.img, 'art') : null,
     c.label ? h('div', { class: 'lab', style: { color: c.color || '' } }, c.label) : null,
     h('div', { class: 'txt' }, c.text || ''),
-    c.sub ? h('div', { class: 'sub2' }, c.sub) : null)));
+    c.sub ? h('div', { class: 'sub2' }, c.sub) : null,
+    c.bar != null ? h('div', { class: 'pbar' }, h('div', { style: { width: c.bar + '%', background: c.face || '' } })) : null)));
 
   const controls = s.final
     ? [h('button', { class: 'ghost', onclick: () => host('menu') }, 'Back to games'),

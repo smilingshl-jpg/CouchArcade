@@ -48,8 +48,9 @@ Press **Phone can't connect?** next to the QR code. In short:
 | Same Wave | 3 to 16 | Give a clue for a hidden spot on a scale |
 | Werewolf | 6 to 16 | Secret roles: wolves strike at night, the village votes by day |
 | Traitor Ship | 4 to 10 | Traitors get a slightly different question. Spot them |
-
-Coming later: Deadly Quiz, Sketch Chain, Art Auction.
+| Deadly Quiz | 3 to 8 | Trivia in a haunted museum. Wrong answers send you to the cellar |
+| Sketch Chain | 4 to 10 | Write it, draw it, describe it, pass it on |
+| Art Auction | 3 to 8 | Draw something silly, then bid on everybody's art |
 
 Each Fake Facts entry in `content/fake_facts.json` names the Wikipedia article it came
 from and the words in that article that back it up.

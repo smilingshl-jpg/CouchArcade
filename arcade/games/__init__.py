@@ -1,6 +1,6 @@
-"""The list of games on the cabinet. Games not built yet show as "coming soon"."""
+"""The list of games on the cabinet, in the order they are shown."""
 
-from .base import Game
+from .art_auction import ArtAuction
 from .caption_battle import CaptionBattle
 from .charades import Charades
 from .deadly_quiz import DeadlyQuiz
@@ -8,16 +8,11 @@ from .fake_facts import FakeFacts
 from .odd_one_out import OddOneOut
 from .room_poll import RoomPoll
 from .same_wave import SameWave
+from .sketch_chain import SketchChain
 from .split_the_room import SplitTheRoom
 from .traitor_ship import TraitorShip
 from .werewolf import Werewolf
 from .who_said_it import WhoSaidIt
-
-
-def coming_soon(game_id, name, mono, badge, meta, pitch, wave=1, low=3, high=8):
-    return type(f"Soon_{game_id}", (Game,), {
-        "id": game_id, "name": name, "mono": mono, "badge": badge, "meta": meta, "pitch": pitch,
-        "wave": wave, "ready": False, "min_players": low, "max_players": high})
 
 
 _ALL = [
@@ -32,10 +27,8 @@ _ALL = [
     Werewolf,
     TraitorShip,
     DeadlyQuiz,
-    coming_soon("sketch_chain", "Sketch Chain", "SC", "#ffd166", "4–10 players",
-                "Write a silly sentence, the next person draws it, the next describes the drawing.", 2, 4, 10),
-    coming_soon("art_auction", "Art Auction", "AA", "#ffa3d1", "3–8 players",
-                "Everyone draws two things, then the drawings are auctioned. Richest player wins.", 2),
+    SketchChain,
+    ArtAuction,
 ]
 
 GAMES = {cls.id: cls for cls in _ALL}

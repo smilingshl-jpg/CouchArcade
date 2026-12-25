@@ -47,14 +47,17 @@ function art(src, cls) {
 // Used on the TV and, for the clue-giver, on the phone.
 function meter(m) {
   const lanes = [];                       // last marker in each row, so faces never overlap
-  const markers = [...(m.markers || [])].sort((a, b) => a.pos - b.pos).map((k) => {
+  const placed = [...(m.markers || [])].sort((a, b) => a.pos - b.pos).map((k) => {
     let lane = lanes.findIndex((last) => k.pos - last >= 5);
     if (lane < 0) { lane = lanes.length; lanes.push(0); }
     lanes[lane] = k.pos;
-    return h('div', { class: 'm-mark', style: { left: k.pos + '%', bottom: 8 + lane * 40 + 'px', background: k.color }, title: k.name || '' }, k.initial);
+    return [k, lane];
   });
+  const rise = Math.min(40, 120 / lanes.length);      // many people on one spot overlap a little instead of growing tall
+  const markers = placed.map(([k, lane]) => h('div', { class: 'm-mark', title: k.name || '',
+    style: { left: k.pos + '%', bottom: 8 + lane * rise + 'px', background: k.color } }, k.initial));
   return h('div', { class: 'meter' },
-    markers.length ? h('div', { class: 'm-marks', style: { height: 14 + lanes.length * 40 + 'px' } }, markers) : null,
+    markers.length ? h('div', { class: 'm-marks', style: { height: 54 + (lanes.length - 1) * rise + 'px' } }, markers) : null,
     h('div', { class: 'm-bar' },
       m.fill != null ? h('div', { class: 'm-fill', style: { width: m.fill + '%' } }) : null,
       (m.zones || []).map((z) => h('div', { class: 'm-zone', style: { left: z.from + '%', width: z.to - z.from + '%', background: z.color } })),

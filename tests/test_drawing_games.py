@@ -43,7 +43,6 @@ class SketchTests(unittest.TestCase):
 
     def test_everyone_gets_a_different_chain_and_never_their_own(self):
         party = GameParty(6, "sketch_chain")
-        held = {name: [] for name in party.tokens}
         for name in party.tokens:
             party.say(name, f"sentence by {name}")
         party.run(1.2)
@@ -54,7 +53,6 @@ class SketchTests(unittest.TestCase):
         party.auto_play(mixed=True, stop=lambda room: "CHAIN" in room.slide.tv_view()["tag"])
         for chain in party.game.chains:
             self.assertEqual(len({page["by"] for page in chain}), 6)
-        self.assertEqual(held, {name: [] for name in party.tokens})
 
     def test_missing_pages_do_not_break_a_chain(self):
         party = GameParty(4, "sketch_chain")

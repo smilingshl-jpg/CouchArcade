@@ -76,6 +76,16 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(call(self.base, "/api/state?token=nope&v=0")[0], 410)
         self.assertEqual(call(self.base, "/api/action", {"token": "nope", "id": "1", "data": {}}, POST)[0], 410)
 
+    def test_drawings_are_served_and_a_big_one_gets_through(self):
+        address = self.server.room.add_drawing([[1, 0, [10, 10, 20, 20]]])
+        status, body, headers = call(self.base, address)
+        self.assertEqual(status, 200)
+        self.assertEqual(call(self.base, "/drawing/nope.svg")[0], 404)
+        token = self.join("Artist")["token"]
+        big = {"token": token, "id": "big", "data": {"kind": "draw", "key": "x", "value": [[0, 0, [123] * 7800]]}}
+        self.assertEqual(call(self.base, "/api/action", big, POST)[0], 200)
+        self.assertEqual(call(self.base, "/api/join", {"name": "x" * 9000}, POST)[0], 400)
+
     def test_posts_need_the_arcade_header_and_a_small_body(self):
         plain = {"Content-Type": "application/json"}
         self.assertEqual(call(self.base, "/api/join", {"name": "X"}, plain)[0], 400)

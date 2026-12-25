@@ -1,6 +1,6 @@
 """Deadly Quiz: trivia in a haunted museum. Get it wrong and you play for your life in the cellar."""
 
-from .base import AMBER, PINK, TEAL, Game, Slide, choice, info, picked, plural, wait
+from .base import AMBER, TEAL, Game, Slide, choice, info, picked, plural, wait
 
 QUESTIONS = 6
 RIGHT_POINTS = 50
@@ -162,7 +162,7 @@ class DeadlyQuiz(Game):
         yield Slide({"tag": tag, "title": title, "color": RED if lost else TEAL, "mood": "haunt",
                      "cards": self.faces(victims, lambda pid: story.get(pid, "Did nothing"),
                                          ring={pid: RED if pid in lost else TEAL for pid in victims}),
-                     "cols": self.grid(len(victims)),
+                     "cols": self.cols(len(victims)),
                      "footer": "Ghosts keep answering, and they can still win." if lost else "The host sighs."},
                     seconds=8, phone=phone)
 
@@ -257,7 +257,7 @@ class DeadlyQuiz(Game):
         slide = Slide(lambda: {"tag": tag, "title": "OPEN THE LOCK", "color": RED, "mood": "haunt", "ticks": True,
                                "body": "Tap the symbols in order. One mistake and it is over.",
                                "cards": self.faces(victims, lambda pid: "Opened" if pid in survivors else "Failed" if pid in slide.done
-                                                   else f"{typed[pid]} of {LOCK_LENGTH}"), "cols": self.grid(len(victims))},
+                                                   else f"{typed[pid]} of {LOCK_LENGTH}"), "cols": self.cols(len(victims))},
                       seconds=20, phone=phone, on_action=action, need=victims)
         yield slide
         for pid in victims:
@@ -297,7 +297,7 @@ class DeadlyQuiz(Game):
         slide = Slide(lambda: {"tag": tag, "title": "QUICK SUMS", "color": RED, "mood": "haunt", "ticks": True,
                                "body": f"{self.names(victims)}: get {SUMS_NEEDED} right before time runs out.",
                                "cards": self.faces(victims, lambda pid: f"{right[pid]} of {SUMS_NEEDED}"),
-                               "cols": self.grid(len(victims))},
+                               "cols": self.cols(len(victims))},
                       seconds=25, phone=phone, on_action=action, need=victims)
         yield slide
         for pid in victims:
@@ -328,7 +328,7 @@ class DeadlyQuiz(Game):
         slide = Slide(lambda: {"tag": tag, "title": "HOW MANY BATS?", "color": RED, "mood": "haunt", "ticks": True,
                                "body": "They are gone. How many were there?",
                                "cards": self.faces(victims, lambda pid: "Answered" if pid in guess else "Thinking..."),
-                               "cols": self.grid(len(victims))},
+                               "cols": self.cols(len(victims))},
                       seconds=15, phone=phone, on_action=action, need=victims)
         yield slide
         for pid, number in guess.items():
@@ -338,10 +338,9 @@ class DeadlyQuiz(Game):
 
     # ---- the race for the door ----
     def track(self):
-        """Everyone's place on the way to the door."""
-        return {"left": "The cellar", "right": "The door", "markers": [
-            {"pos": min(98, 2 + round(self.scores[pid] * 96 / DOOR)), "initial": self.pname(pid)[:1].upper(),
-             "name": self.pname(pid), "color": self.pcolor(pid)} for pid in self.players]}
+        """One card per player, with a bar that fills up on the way to the door."""
+        return [dict(card, bar=min(100, round(self.scores[pid] * 100 / DOOR)))
+                for card, pid in zip(self.faces(self.players, self.standing), self.players)]
 
     def standing(self, pid):
         return f"{'Ghost' if pid in self.ghosts else 'Alive'} · {self.amount(self.scores[pid])}"
@@ -354,9 +353,9 @@ class DeadlyQuiz(Game):
                     self.award(pid, ALIVE_POINTS)
             self.round = 1
             self.save()
-            yield Slide({"tag": tag, "title": "RUN FOR THE DOOR", "color": AMBER, "mood": "haunt", "meter": self.track(),
+            yield Slide({"tag": tag, "title": "RUN FOR THE DOOR", "color": AMBER, "mood": "haunt",
                          "body": f"Does it belong? Every right answer is a step. The living start {ALIVE_POINTS} points ahead.",
-                         "cards": self.faces(self.players, self.standing), "cols": self.cols(),
+                         "cards": self.track(), "cols": self.cols(),
                          "footer": "Furthest along when somebody reaches the door wins."},
                         seconds=12, phone=lambda p: wait("Run!", "You will see three things. Does each one belong? Tap yes or no.", tag))
         while self.round <= MAX_ROUNDS and max(self.scores.values()) < DOOR:
@@ -407,6 +406,6 @@ class DeadlyQuiz(Game):
             return info(f"+{plural(gained[player.id] // STEP_POINTS, 'step')}", self.standing(player.id), tag)
 
         yield Slide({"tag": tag, "title": "THE DOOR IS CLOSE" if max(self.scores.values()) < DOOR else "SOMEONE IS OUT!",
-                     "color": TEAL, "mood": "haunt", "body": group["ask"], "meter": self.track(),
-                     "cards": [{"text": text, "sub": "Yes" if truth else "No", "ring": TEAL if truth else PINK} for text, truth in items],
-                     "cols": 3}, seconds=8, phone=result_phone)
+                     "color": TEAL, "mood": "haunt", "bodyLabel": group["ask"].upper(),
+                     "body": " · ".join(f"{text}: {'yes' if truth else 'no'}" for text, truth in items),
+                     "cards": self.track(), "cols": self.cols()}, seconds=9, phone=result_phone)
