@@ -12,7 +12,7 @@ from arcade import netinfo
 from arcade.room import Room
 from arcade.server import ArcadeServer
 from arcade.store import Store, data_dir
-from arcade.windows import keep_awake, open_tv
+from arcade.windows import close_tv, keep_awake, open_tv
 
 PORT = 8090
 IDLE_QUIT = 120     # seconds with no TV page and no phones before the program closes itself
@@ -43,7 +43,10 @@ def main():
 
     if already_running(args.port):
         if not args.no_open:
-            open_tv(args.port)
+            window = open_tv(args.port)
+            while window and window.poll() is None and already_running(args.port):
+                time.sleep(2)               # stay around only to close this window when the game ends
+            close_tv(window)
         return
 
     keep_awake()                            # this thread runs the server until the program closes
@@ -53,8 +56,7 @@ def main():
     logging.info("started on port %s, join at %s", port, room.join)
     print(f"Couch Arcade is running. TV screen: http://127.0.0.1:{port}/tv   Phones: http://{room.join}/", flush=True)
 
-    if not args.no_open:
-        open_tv(port)
+    window = None if args.no_open else open_tv(port)
 
     def watch_idle():
         time.sleep(30)                      # give the TV window time to open
@@ -72,6 +74,9 @@ def main():
         pass
     finally:
         server.server_close()
+        if window:
+            time.sleep(1.5)                 # long enough to read "Thanks for playing"
+            close_tv(window)
 
 
 if __name__ == "__main__":

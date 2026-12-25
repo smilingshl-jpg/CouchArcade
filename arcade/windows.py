@@ -50,20 +50,36 @@ def edge_command(edge, url, profile):
     already open would take over and ignore the full screen and sound switches."""
     return [str(edge), f"--app={url}", f"--user-data-dir={profile}", "--start-fullscreen", "--no-first-run",
             "--no-default-browser-check", "--autoplay-policy=no-user-gesture-required",
-            "--disable-features=Translate,msEdgeSidebarV2"]
+            "--disable-background-mode", "--hide-crash-restore-bubble", "--disable-features=Translate,msEdgeSidebarV2"]
 
 
 def open_tv(port):
-    """Open the TV screen full screen in Edge, or in the normal browser if Edge is missing."""
+    """Open the TV screen full screen in Edge, or in the normal browser if Edge is missing.
+
+    Returns the Edge program it started, so it can be closed again, or None.
+    """
     url = f"http://127.0.0.1:{port}/tv"
     edge = find_edge()
     if edge:
         try:
-            subprocess.Popen(edge_command(edge, url, data_dir() / "tv-window"))
-            return
+            return subprocess.Popen(edge_command(edge, url, data_dir() / "tv-window"))
         except OSError:
             log.warning("could not start Edge")
     webbrowser.open(url)
+    return None
+
+
+def close_tv(window, wait=5):
+    """Close the TV window this program opened. The user's own Edge windows are separate programs."""
+    if window is None or window.poll() is not None:
+        return
+    try:
+        # Without /F this asks nicely, the same as pressing the X.
+        subprocess.run(["taskkill", "/PID", str(window.pid)], timeout=wait, creationflags=NO_WINDOW,
+                       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        window.wait(wait)
+    except (OSError, subprocess.TimeoutExpired):
+        window.terminate()
 
 
 # ------------------------------------------------------------------ firewall

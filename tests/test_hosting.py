@@ -54,6 +54,21 @@ class WindowsTests(unittest.TestCase):
         self.assertIn("--start-fullscreen", command)
         self.assertIn(r"--user-data-dir=C:\x\tv-window", command)
 
+    def test_only_the_window_we_opened_is_closed(self):
+        import subprocess
+        import sys
+        windows.close_tv(None)
+        ours = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+        other = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+        try:
+            windows.close_tv(ours, wait=1)
+            ours.wait(5)
+            self.assertIsNone(other.poll())
+        finally:
+            other.kill()
+            other.wait()
+            ours.poll() is None and ours.kill()
+
 
 if __name__ == "__main__":
     unittest.main()
