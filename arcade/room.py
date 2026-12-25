@@ -10,6 +10,7 @@ from collections import deque
 from . import drawing
 from .games import GAMES, GAME_ORDER
 from .games.base import choice, clean_text, wait
+from .wifi import Wifi
 
 log = logging.getLogger("arcade")
 
@@ -61,6 +62,7 @@ class Room:
         self.notice = ""
         self.join = ""                    # "192.168.1.20:8090"
         self.alts = []
+        self.wifi = Wifi(store)
 
         self.game = None
         self.flow = None
@@ -279,6 +281,10 @@ class Room:
             elif cmd == "reset_leaderboard":
                 self.store.reset_leaderboard()
                 self.board = self.store.leaderboard()
+            elif cmd in ("wifi", "wifi_off"):
+                reply = self.wifi.set(args.get("name"), args.get("password")) if cmd == "wifi" else self.wifi.forget()
+                self.bump()
+                return reply
             elif cmd == "dismiss":
                 self.notice = ""
             elif cmd == "quit":
@@ -475,6 +481,7 @@ class Room:
             "paused": self.paused, "waiting": self.waiting,
             "games": [GAMES[g].tile() for g in GAME_ORDER], "selected": self.selected,
             "leaders": self.board["leaders"], "games_played": self.board["games_played"],
+            "wifi": self.wifi.version,             # only says that there is a code, never what is in it
             "resume": GAMES[self.resume["game"]].name if self.resume and self.screen != "game" else None,
         }
         if self.screen == "lobby":

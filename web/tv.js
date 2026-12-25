@@ -8,6 +8,7 @@ let timerEnds = null;       // performance.now() value when the slide timer hits
 let offlineSince = null;
 let confirmReset = false;
 let help = false;
+let codes = false;           // the big "how to get in" screen is open
 let muted = false;
 try { muted = localStorage.getItem('ca_muted') === '1'; } catch (e) { /* not saved */ }
 
@@ -82,6 +83,77 @@ async function loop() {
   }
 }
 
+// ------------------------------------------------------------------ getting in
+const gameCode = (spot) => art('/qr.svg?for=' + encodeURIComponent(state.join), 'code ' + spot, 'QR code to join the game');
+const wifiCode = (spot) => art('/wifi.svg?v=' + state.wifi, 'code ' + spot, 'QR code to get on the Wi-Fi');
+const showCodes = (on) => { codes = on; render(); };
+
+// Both codes side by side, or only the game code when no Wi-Fi code was added.
+function codePair(spot) {
+  return h('div', { class: 'code-pair' },
+    state.wifi ? h('div', {}, h('div', { class: 'code-title' }, '1. GET ON THE WI-FI'), h('div', { class: 'qr' }, wifiCode(spot))) : null,
+    h('div', {}, h('div', { class: 'code-title' }, state.wifi ? '2. JOIN THE GAME' : 'SCAN TO JOIN'), h('div', { class: 'qr' }, gameCode(spot))));
+}
+
+function codesPanel() {
+  const here = state.players.filter((p) => p.on);
+  return h('div', { class: 'overlay codes', onclick: (e) => { if (e.target === e.currentTarget) showCodes(false); } },
+    h('div', { class: 'display' }, 'JOIN ON YOUR PHONE'),
+    codePair('huge'),
+    h('p', {}, state.wifi ? 'Already on the Wi-Fi? Scan only the second code. Or type ' : 'Point your phone camera at the code. Or type ', h('b', {}, state.join)),
+    h('div', { class: 'faces' }, here.length ? here.map((p) => face(p)) : null,
+      h('span', {}, here.length === 1 ? '1 player in' : `${here.length} players in`)),
+    h('div', { class: 'host-row' },
+      h('button', { class: 'ghost', onclick: openWifi }, state.wifi ? 'Change Wi-Fi code' : 'Add a Wi-Fi code'),
+      h('button', { class: 'start small-start', onclick: () => showCodes(false) }, 'CLOSE (J)')));
+}
+
+// The Wi-Fi form is outside the stage, because the stage is redrawn while someone is typing.
+const wifiForm = (() => {
+  const name = h('input', { id: 'wifi-name', maxlength: 32, autocomplete: 'off', spellcheck: 'false' });
+  const password = h('input', { id: 'wifi-pass', type: 'password', maxlength: 63, autocomplete: 'off' });
+  const show = h('input', { type: 'checkbox', onchange: () => { password.type = show.checked ? 'text' : 'password'; } });
+  const wrong = h('div', { class: 'wifi-wrong', role: 'alert' });
+  const remove = h('button', { class: 'ghost', type: 'button', onclick: () => { host('wifi_off'); box.close(); } }, 'Remove');
+  const form = h('form', { onsubmit: async (e) => {
+    e.preventDefault();
+    try {
+      const { data } = await postJSON('/api/host', { cmd: 'wifi', name: name.value, password: password.value });
+      if (data.error) { wrong.textContent = data.error; return; }
+      box.close();
+      codes = true;
+      flash(data.message, true);
+    } catch (x) { wrong.textContent = 'That did not work. Try again.'; }
+  } },
+    h('div', { class: 'display' }, 'WI-FI CODE'),
+    h('p', {}, 'Guests scan it and their phone gets on your Wi-Fi, with nothing to type. Anyone who can see the TV can use it.'),
+    h('label', { for: 'wifi-name' }, 'Wi-Fi name'), name,
+    h('label', { for: 'wifi-pass' }, 'Wi-Fi password'), password,
+    h('label', { class: 'wifi-show' }, show, 'Show the password while I type'),
+    wrong,
+    h('div', { class: 'host-row' }, remove, h('div', { class: 'grow' }),
+      h('button', { class: 'ghost', type: 'button', onclick: () => box.close() }, 'Cancel'),
+      h('button', { class: 'start small-start' }, 'SAVE')));
+  const box = h('dialog', { class: 'wifi-box', onclose: () => { password.value = ''; } }, form);
+  document.body.append(box);
+  return { box, name, password, show, wrong, remove };
+})();
+
+async function openWifi() {
+  const f = wifiForm;
+  f.name.value = f.password.value = f.wrong.textContent = '';
+  f.show.checked = false;
+  f.password.type = 'password';
+  f.remove.style.display = state.wifi ? '' : 'none';
+  f.box.style.zoom = Math.max(1, Math.min(window.innerWidth / 1280, window.innerHeight / 720));
+  if (!f.box.open) f.box.showModal();
+  f.name.focus();
+  try {
+    const { name } = await (await fetch('/api/wifi', { cache: 'no-store' })).json();
+    if (name && !f.name.value) { f.name.value = name; f.password.focus(); }
+  } catch (e) { /* they can type it */ }
+}
+
 // ------------------------------------------------------------------ screens
 function cabinet() {
   const sel = state.games.find((g) => g.id === state.selected) || state.games[0];
@@ -100,28 +172,35 @@ function cabinet() {
   const leaders = state.leaders.length
     ? state.leaders.map((l, i) => h('div', { class: 'leader' },
       h('div', { class: 'rank display' }, i + 1),
-      h('div', { class: 'grow' }, l.name),
-      h('div', { class: 'wins display' }, l.wins),
-      h('div', { class: 'small', style: { width: '30px' } }, l.wins === 1 ? 'win' : 'wins')))
+      h('div', { class: 'who' }, l.name),
+      h('div', { class: 'small' }, l.wins === 1 ? '1 win' : l.wins + ' wins')))
     : [h('div', { class: 'empty' }, 'No wins yet. Finish a game in first place to get on the board.')];
 
-  const here = state.players.filter((p) => p.on).length;
+  const people = state.players.filter((p) => p.on);
+  // The wins board fills the empty places in the last row of games.
+  const wins = h('div', { class: 'card wins-board', style: { gridColumn: `span ${4 - (state.games.length % 4)}` } },
+    h('div', { class: 'card-title' },
+      h('div', { class: 'display' }, 'MOST WINS'),
+      h('div', { class: 'small' }, `${state.games_played} game${state.games_played === 1 ? '' : 's'} played`)),
+    h('div', { class: 'leaders' }, leaders));
   return h('div', { class: 'screen cab' },
     h('div', { class: 'cab-head' },
       h('div', {},
         h('div', { class: 'brand display' }, 'COUCH ARCADE'),
         h('div', { class: 'sub' }, 'Pick a game. Everyone joins on their phone.')),
-      h('div', { class: 'join-line' },
-        'Join on your phone: ', h('b', {}, state.join), h('br'),
-        here === 1 ? '1 player in' : `${here} players in`)),
+      h('div', { class: 'faces' }, people.map((p) => face(p)),
+        h('span', {}, people.length === 1 ? '1 player in' : `${people.length} players in`))),
     h('div', { class: 'cab-body' },
-      h('div', { class: 'tiles' }, tiles),
+      h('div', { class: 'tiles' }, tiles, wins),
       h('div', { class: 'side' },
-        h('div', { class: 'card' },
-          h('div', { class: 'card-title' },
-            h('div', { class: 'display' }, 'MOST WINS'),
-            h('div', { class: 'small' }, `${state.games_played} game${state.games_played === 1 ? '' : 's'} played`)),
-          leaders),
+        h('div', { class: 'card home-join' },
+          h('button', { class: 'qr', 'aria-label': 'Show the codes full screen', onclick: () => showCodes(true) }, gameCode('home')),
+          h('div', { class: 'home-side' },
+            h('div', { class: 'code-title' }, 'SCAN TO JOIN'),
+            h('div', { class: 'small' }, 'or type'),
+            h('b', {}, state.join.split(':')[0], h('wbr'), ':' + state.join.split(':')[1]),
+            h('button', { class: 'ghost', onclick: () => showCodes(true) }, 'Bigger (J)'),
+            h('button', { class: 'ghost', onclick: () => (state.wifi ? showCodes(true) : openWifi()) }, state.wifi ? 'Wi-Fi code' : 'Add Wi-Fi'))),
         h('div', { class: 'card grow' },
           h('div', { class: 'sel-label' }, 'SELECTED · ' + sel.meta.toUpperCase()),
           h('div', { class: 'sel-name display' }, sel.name),
@@ -161,11 +240,12 @@ function lobby() {
       h('div', { class: 'lobby-title display' }, game.name.toUpperCase()),
       h('button', { class: 'ghost', onclick: () => host('back') }, 'Back to games')),
     h('div', { class: 'lobby-body' },
-      h('div', { class: 'qr-card' },
-        h('h2', {}, 'Scan to join'),
-        h('div', { class: 'qr' }, h('img', { src: '/qr.svg?for=' + encodeURIComponent(state.join), alt: 'QR code to join the game' })),
+      h('div', { class: 'qr-card' + (state.wifi ? ' two' : '') },
+        codePair('entry'),
         h('div', { class: 'addr' }, 'or open ', h('b', {}, state.join), h('br'), 'on the same Wi-Fi as this PC'),
-        h('button', { class: 'ghost', onclick: () => { help = true; render(); } }, "Phone can't connect?")),
+        h('div', { class: 'host-row' },
+          state.wifi ? null : h('button', { class: 'ghost', onclick: openWifi }, 'Add a Wi-Fi code'),
+          h('button', { class: 'ghost', onclick: () => { help = true; render(); } }, "Phone can't connect?"))),
       h('div', { class: 'players-col' },
         h('div', { class: 'players-head' },
           h('h2', {}, 'Players'),
@@ -292,14 +372,18 @@ function render() {
     extras.push(h('div', { class: 'overlay' },
       h('div', { class: 'display' }, 'WAITING FOR PLAYERS'),
       h('p', {}, 'Some phones are asleep or have dropped off. Wake them up and the game carries on by itself.'),
-      h('p', {}, 'Rejoin at ', h('b', {}, state.join)),
+      codePair('mid'),
+      h('p', {}, 'To get back in, scan the code or type ', h('b', {}, state.join)),
       h('button', { class: 'ghost', onclick: () => host('end') }, 'End game')));
   } else if (state.screen === 'game' && state.paused) {
     extras.push(h('div', { class: 'overlay' },
       h('div', { class: 'display' }, 'PAUSED'),
+      codePair('mid'),
+      h('p', {}, 'Someone new? Scan to join. They play from the next game.'),
       h('button', { class: 'ghost', onclick: () => host('pause') }, 'Resume (P)')));
   }
   if (help && state.screen === 'lobby') extras.push(helpPanel());
+  if (codes) extras.push(codesPanel());
   if (offlineSince !== null) {
     extras.push(h('div', { class: 'banner bad' }, 'Lost the game program. Trying again…'));
   } else if (flashText) {
@@ -330,8 +414,10 @@ function tickTimer() {
 setInterval(tickTimer, 250);
 
 document.addEventListener('keydown', (event) => {
+  if (wifiForm.box.open) return;                      // typing a password, not pressing shortcuts
   if (event.code === 'KeyM' && !event.repeat) toggleSound();
-  if (event.code === 'Escape' && help) { help = false; render(); }
+  if (event.code === 'KeyJ' && !event.repeat && state && !state.closing) showCodes(!codes);
+  if (event.code === 'Escape' && (help || codes)) { help = codes = false; render(); }
   if (!state || state.screen !== 'game' || event.repeat) return;
   if (event.code === 'Space') { event.preventDefault(); if (!state.slide.final) host('skip'); }
   if (event.code === 'KeyP') host('pause');

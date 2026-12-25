@@ -34,6 +34,7 @@ class Store:
         self.folder.mkdir(parents=True, exist_ok=True)
         self.wins_file = self.folder / "wins.json"
         self.resume_file = self.folder / "resume.json"
+        self.wifi_file = self.folder / "wifi.json"
 
     # ---- small helpers ----
     def _read(self, path, default):
@@ -76,6 +77,17 @@ class Store:
 
     def reset_leaderboard(self):
         self._write(self.wins_file, {"wins": {}, "games_played": 0})
+
+    # ---- the Wi-Fi code (the password arrives here already locked) ----
+    def save_wifi(self, data):
+        self._write(self.wifi_file, data)
+
+    def load_wifi(self):
+        data = self._read(self.wifi_file, None)
+        return data if isinstance(data, dict) else None
+
+    def clear_wifi(self):
+        self.wifi_file.unlink(missing_ok=True)
 
     # ---- resume after a crash ----
     def save_resume(self, snapshot):

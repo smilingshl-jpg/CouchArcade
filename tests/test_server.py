@@ -7,6 +7,7 @@ import time
 import unittest
 import urllib.error
 import urllib.request
+from unittest import mock
 
 from arcade import netinfo
 from arcade.room import Room
@@ -104,6 +105,26 @@ class ServerTests(unittest.TestCase):
             Handler.from_this_pc = original
         self.assertEqual(status, 403)
         self.assertFalse(self.room.closing)
+
+    def test_wifi_code_is_only_for_pages_on_this_pc(self):
+        self.assertEqual(call(self.base, "/wifi.svg")[0], 404)
+        self.assertEqual(call(self.base, "/api/host", {"cmd": "wifi", "name": "Home", "password": "test-pass-1"}, POST)[0], 200)
+        try:
+            status, body, _ = call(self.base, "/wifi.svg")
+            self.assertEqual(status, 200)
+            self.assertIn(b"<svg", body)
+            self.assertEqual(json.loads(call(self.base, "/api/wifi")[1]), {"name": "Home"})
+            state = call(self.base, "/api/state?tv=1&v=0&wait=0")[1]        # phones can read this one
+            self.assertGreater(json.loads(state)["wifi"], 0)
+            self.assertNotIn(b"test-pass", state)
+            self.assertNotIn(b"Home", state)
+            for path in ("/wifi.svg", "/api/wifi"):
+                self.assertEqual(call(self.base, path, headers={"Host": "evil.example:8090"})[0], 403)
+                with mock.patch.object(Handler, "from_this_pc", return_value=False):
+                    self.assertEqual(call(self.base, path)[0], 403)
+        finally:
+            call(self.base, "/api/host", {"cmd": "wifi_off"}, POST)
+        self.assertEqual(call(self.base, "/wifi.svg")[0], 404)
 
     def test_waiting_request_returns_as_soon_as_something_changes(self):
         token = self.join("Web2")["token"]

@@ -9,13 +9,18 @@ phone's browser. Nothing to install on phones.
 2. The first time, Windows may ask about the firewall. Tick **both** boxes (Private and
    Public) and press Allow. Many home Wi-Fi networks are set to Public in Windows, so
    ticking only Private can keep phones out.
-3. Pick a game and press PLAY. A QR code appears.
-4. Everyone scans the QR code with their phone camera (phones must be on the same Wi-Fi
-   as the PC) and types a name.
+3. Everyone scans the QR code on the TV with their phone camera (phones must be on the same
+   Wi-Fi as the PC) and types a name. The code is on the game list, so people can join
+   before you pick a game.
+4. Pick a game and press PLAY.
 5. Press START on the PC, or on the first phone that joined.
 
-Keys on the PC during a game: **Space** skips a slide, **P** pauses, **M** turns the
-countdown beeps off. **Desktop icon** on the game list puts a shortcut on the desktop.
+**Guests not on your Wi-Fi?** Press **Add Wi-Fi** once and type your Wi-Fi password. The TV
+then shows two codes: one that puts a phone on the Wi-Fi, and one that joins the game. The
+password is locked with your Windows account and stays on this PC.
+
+Keys on the PC: **J** shows the codes full screen at any time, even in the middle of a game.
+During a game, **Space** skips a slide, **P** pauses, **M** turns the countdown beeps off. **Desktop icon** on the game list puts a shortcut on the desktop.
 **Quit** closes the program. The PC will not go to sleep while the program is open.
 
 ## Moving it to another PC

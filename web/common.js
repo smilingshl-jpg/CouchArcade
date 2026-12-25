@@ -35,11 +35,11 @@ async function postJSON(path, body) {
   return { status: reply.status, data };
 }
 
-// Drawings keep their picture on the page between redraws, so they never blink.
+// Drawings and QR codes keep their picture on the page between redraws, so they never blink.
 const arts = new Map();
-function art(src, cls) {
+function art(src, cls, alt) {
   const key = cls + src;
-  if (!arts.has(key)) arts.set(key, h('img', { class: cls, src, alt: 'A drawing' }));
+  if (!arts.has(key)) arts.set(key, h('img', { class: cls, src, alt: alt || 'A drawing', onerror: () => arts.delete(key) }));
   return arts.get(key);
 }
 

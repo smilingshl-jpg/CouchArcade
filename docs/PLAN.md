@@ -33,6 +33,7 @@ couch-arcade/
     server.py            web server, long-poll state, join/action/host routes
     room.py              players, scores, reconnect tokens, timers, audience
     netinfo.py           find the PC's Wi-Fi address, pick a free port, make the QR
+    wifi.py              the optional Wi-Fi code (password locked with the Windows account)
     games/base.py        shared game steps: write -> vote -> reveal -> scores
     games/<one file per game>.py
   content/<game>.json    prompts, facts, word lists, scales (all original)

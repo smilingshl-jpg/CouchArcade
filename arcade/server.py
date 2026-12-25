@@ -6,7 +6,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from . import __version__, netinfo, windows
+from . import __version__, netinfo, wifi, windows
 from .room import POLL_HOLD
 from .store import resource_dir
 
@@ -50,6 +50,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def from_this_pc(self):
         return self.client_address[0] in LOOPBACK
+
+    def asked_by_our_own_page(self):
+        """On this PC, and by a page of ours: another site can't point its own name at this PC and look."""
+        return self.from_this_pc() and self.headers.get("Host", "").rsplit(":", 1)[0] in ("127.0.0.1", "localhost")
 
     def read_json(self, limit=MAX_BODY):
         try:
@@ -100,6 +104,13 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_bytes(200, image, "image/svg+xml", "private, max-age=3600")
         if url.path == "/qr.svg":
             return self.send_bytes(200, netinfo.qr_svg(f"http://{room.join}/"), "image/svg+xml")
+        if url.path in ("/wifi.svg", "/api/wifi"):
+            if not self.asked_by_our_own_page():
+                return self.send_json({"error": "Only the PC can do that."}, 403)
+            if url.path == "/api/wifi":
+                return self.send_json({"name": room.wifi.name or wifi.current_name()})
+            image = room.wifi.svg()
+            return self.send_bytes(200, image, "image/svg+xml") if image else self.send_json({"error": "not found"}, 404)
         if url.path == "/api/state":
             try:
                 version = int(query.get("v", ["0"])[0])

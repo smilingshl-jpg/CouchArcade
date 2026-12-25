@@ -1,9 +1,54 @@
 """Hosting helpers: which addresses phones are given, the firewall command, the shortcut, the TV window."""
 
+import tempfile
 import unittest
 from unittest import mock
 
-from arcade import netinfo, windows
+from arcade import netinfo, wifi, windows
+from arcade.store import Store
+
+
+class WifiTests(unittest.TestCase):
+    def store(self):
+        return Store(tempfile.mkdtemp(prefix="arcade-test-"))
+
+    def test_code_text(self):
+        self.assertEqual(wifi.code_text("Home", "pass word"), "WIFI:T:WPA;S:Home;P:pass word;;")
+        self.assertEqual(wifi.code_text('A;B', 'x,y:z"\\1'), 'WIFI:T:WPA;S:A\\;B;P:x\\,y\\:z\\"\\\\1;;')
+        self.assertEqual(wifi.code_text("Cafe", ""), "WIFI:T:nopass;S:Cafe;;")
+
+    def test_name_from_windows(self):
+        text = "    State                  : connected\r\n    SSID                   : My Home 5G\r\n    AP BSSID               : aa:bb\r\n"
+        self.assertEqual(wifi.name_from_netsh(text), "My Home 5G")
+        self.assertEqual(wifi.name_from_netsh("There is no wireless interface on the system."), "")
+
+    def test_saved_locked_and_read_back(self):
+        store = self.store()
+        first = wifi.Wifi(store)
+        self.assertEqual((first.version, first.svg()), (0, None))
+        self.assertTrue(first.set(" Home ", "test-pass-é1")["ok"])
+        self.assertNotIn("test-pass", store.wifi_file.read_text(encoding="utf-8"))
+        again = wifi.Wifi(store)
+        self.assertEqual((again.name, again.password), ("Home", "test-pass-é1"))
+        self.assertIn(b"<svg", again.svg())
+        again.forget()
+        self.assertEqual(wifi.Wifi(store).version, 0)
+
+    def test_network_without_a_password(self):
+        store = self.store()
+        wifi.Wifi(store).set("Cafe", "")
+        self.assertEqual((wifi.Wifi(store).name, wifi.Wifi(store).version), ("Cafe", 1))
+
+    def test_mistakes_are_explained(self):
+        code = wifi.Wifi(self.store())
+        for name, password in (("", "longenough"), ("Home", "short"), ("H" * 33, "longenough"), ("Home", "x" * 64)):
+            self.assertIn("error", code.set(name, password))
+        self.assertEqual(code.version, 0)
+
+    def test_a_damaged_file_is_ignored(self):
+        store = self.store()
+        store.save_wifi({"name": "Home", "password": "bm90IGxvY2tlZA=="})
+        self.assertEqual(wifi.Wifi(store).version, 0)
 
 
 class AddressTests(unittest.TestCase):
