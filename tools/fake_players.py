@@ -45,6 +45,17 @@ class Phone(threading.Thread):
         self.drops = 0
         self.rng = random.Random(name)
 
+    def doodle(self):
+        """A few wobbly lines, as the phone page sends them: [colour, width, [x, y, x, y, ...]]."""
+        lines = []
+        for _ in range(self.rng.randint(3, 9)):
+            x, y, line = self.rng.randint(40, 360), self.rng.randint(40, 360), []
+            for _ in range(self.rng.randint(2, 40)):
+                line += [x, y]
+                x, y = (min(400, max(0, v + self.rng.randint(-35, 35))) for v in (x, y))
+            lines.append([self.rng.randint(0, 6), self.rng.randint(0, 1), line])
+        return lines
+
     def act(self, data, sid=None):
         if sid:
             data["sid"] = sid
@@ -77,6 +88,8 @@ class Phone(threading.Thread):
             time.sleep(self.rng.uniform(0.05, 0.4))
             if screen.get("type") == "text":
                 self.act({"kind": "text", "key": screen["key"], "value": self.rng.choice(JOKES)}, state.get("sid"))
+            elif screen.get("type") == "draw":
+                self.act({"kind": "draw", "key": screen["key"], "value": self.doodle()}, state.get("sid"))
             elif screen.get("type") == "slider":
                 value = self.rng.randint(0, 100)
                 if screen.get("live"):

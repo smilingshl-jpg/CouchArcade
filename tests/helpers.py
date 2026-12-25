@@ -7,6 +7,9 @@ from arcade.room import Room
 from arcade.store import Store
 
 
+DOODLE = [[0, 0, [40, 60, 200, 220, 340, 80]], [1, 1, [120, 300]], [2, 0, [60, 340, 330, 350]]]
+
+
 class FakeClock:
     def __init__(self):
         self.now = 1000.0
@@ -82,6 +85,8 @@ class Party:
                 elif screen["type"] == "choice" and not screen.get("picked"):
                     options = screen["options"]
                     self.act(name, {"kind": "pick", "key": screen["key"], "value": options[i % len(options) if mixed else 0]["id"]})
+                elif screen["type"] == "draw":
+                    self.act(name, {"kind": "draw", "key": screen["key"], "value": DOODLE})
                 elif screen["type"] == "slider":
                     self.act(name, {"kind": "slide", "key": screen["key"], "value": 40})
             self.run(0.2)

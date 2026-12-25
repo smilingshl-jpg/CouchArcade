@@ -32,6 +32,7 @@ let shown = '';                  // what is currently drawn, so typing is not in
 let pending = null;              // an answer or vote that is still being sent
 let sentKeys = {};               // when each answer was sent, by key
 let peeking = null;              // the slide whose secret card is face up
+let autoSent = null;             // the slide whose answer was sent because time ran out
 let tapped = null;               // the last Charades word tapped, until the next word arrives
 
 const join = { name: store.get('name') || '', color: store.get('color') || PALETTE[Math.floor(Math.random() * PALETTE.length)],
@@ -104,7 +105,7 @@ async function send(data) {
       const { status } = await postJSON('/api/action', action);
       if (status === 410) { pending = null; return; }
       if (status === 200) {
-        if (data.kind === 'text' || data.kind === 'slide') {
+        if (['text', 'slide', 'draw'].includes(data.kind)) {
           sentKeys[data.key] = Date.now();
           // If the server did not take it, show the box again. Leave any newer question alone:
           // redrawing that would close the keyboard while someone is typing.
@@ -207,6 +208,94 @@ function peekCard(card) {
   h('div', { class: 'peek-hint' }, open ? `${card.hint} Tap to hide.` : 'Keep your screen away from others'));
 }
 
+// The drawing pad. Lines are saved on the phone after every stroke, so a locked phone loses nothing.
+const PAD = 400;
+const brush = { color: 0, width: 0 };
+function drawScreen(screen) {
+  const key = screen.key;
+  if ((sentKeys[key] && Date.now() - sentKeys[key] < 1500) || (pending && pending.data.key === key)) {
+    return [h('h2', { class: 'p-title' }, 'Sending…'), h('div', { class: 'wait-box' }, 'Hold on a second.')];
+  }
+  const slot = draftKey(key);
+  let lines = [];
+  try { lines = JSON.parse(store.get(slot)) || []; } catch (e) { /* start with an empty pad */ }
+  const canvas = h('canvas', { class: 'pad', width: PAD * 2, height: PAD * 2, 'aria-label': 'Drawing pad' });
+  const ctx = canvas.getContext('2d');
+  ctx.scale(2, 2);
+  ctx.lineCap = ctx.lineJoin = 'round';
+  const button = h('button', { class: 'send', 'data-auto': '1' }, screen.button);
+  const undo = h('button', { class: 'quiet' }, 'UNDO');
+  const clear = h('button', { class: 'quiet' }, 'CLEAR');
+  const stroke = ([color, width, p], from) => {
+    ctx.strokeStyle = screen.colors[color];
+    ctx.lineWidth = screen.widths[width];
+    ctx.beginPath();
+    ctx.moveTo(p[from], p[from + 1]);
+    if (p.length === from + 2) ctx.lineTo(p[from] + 0.01, p[from + 1]);
+    for (let i = from + 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]);
+    ctx.stroke();
+  };
+  const saved = () => {
+    store.set(slot, JSON.stringify(lines));
+    button.disabled = undo.disabled = clear.disabled = !lines.length;
+  };
+  const redraw = () => {
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, PAD, PAD);
+    lines.forEach((line) => stroke(line, 0));
+    saved();
+  };
+  let now = null;
+  let left = 0;                                 // points still allowed in this drawing
+  const spot = (e) => {
+    const box = canvas.getBoundingClientRect();
+    const at = (v) => Math.max(0, Math.min(PAD, Math.round(v * PAD / box.width)));
+    return [at(e.clientX - box.left), at(e.clientY - box.top)];
+  };
+  canvas.addEventListener('pointerdown', (e) => {
+    if (now || e.button) return;
+    left = 3900 - lines.reduce((sum, line) => sum + line[2].length / 2, 0);
+    if (left <= 0 || lines.length >= 590) return;
+    try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* the finger is already up */ }
+    now = { id: e.pointerId, line: [brush.color, brush.width, spot(e)] };
+    lines.push(now.line);
+    stroke(now.line, 0);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!now || e.pointerId !== now.id) return;
+    const p = now.line[2];
+    const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    for (const one of list.length ? list : [e]) {
+      const [x, y] = spot(one);
+      if (left <= 0 || Math.hypot(x - p[p.length - 2], y - p[p.length - 1]) < 3) continue;
+      p.push(x, y);
+      left -= 1;
+      stroke(now.line, p.length - 4);
+    }
+  });
+  const lift = (e) => { if (now && e.pointerId === now.id) { now = null; saved(); } };
+  canvas.addEventListener('pointerup', lift);
+  canvas.addEventListener('pointercancel', lift);
+  undo.addEventListener('click', () => { lines.pop(); redraw(); });
+  clear.addEventListener('click', () => { lines = []; redraw(); });
+  button.addEventListener('click', () => { if (lines.length) send({ kind: 'draw', key, value: lines }); });
+  const tools = h('div', { class: 'inks' });
+  const showTools = () => tools.replaceChildren(
+    ...screen.colors.map((c, i) => h('button', { class: 'ink' + (brush.color === i ? ' on' : ''), style: { background: c },
+      'aria-label': c === '#ffffff' ? 'Rubber' : 'Colour ' + (i + 1), 'aria-pressed': brush.color === i ? 'true' : 'false',
+      onclick: () => { brush.color = i; showTools(); } }, c === '#ffffff' ? '×' : '')));
+  const sizes = h('button', { class: 'quiet', onclick: () => { brush.width = 1 - brush.width; showSize(); } });
+  const showSize = () => { sizes.textContent = brush.width ? 'THICK' : 'THIN'; };
+  showTools();
+  showSize();
+  redraw();
+  return [
+    screen.title ? h('div', { class: 'p-draw' }, h('span', {}, screen.title + ': '), screen.text) : null,
+    canvas, tools, h('div', { class: 'pad-row' }, sizes, undo, clear), button,
+    screen.note ? h('div', { class: 'p-note' }, screen.note) : null,
+  ].filter(Boolean);
+}
+
 function gameScreen() {
   const screen = state.screen || { type: 'wait', title: 'Look at the TV' };
   const parts = [topBar(screen)];
@@ -220,6 +309,7 @@ function gameScreen() {
     return parts;
   }
   if (screen.peek) parts.push(peekCard(screen.peek));
+  if (screen.img) parts.push(art(screen.img, 'p-art'));
   if (screen.type === 'text') {
     const key = screen.key;
     const justSent = sentKeys[key] && Date.now() - sentKeys[key] < 1500;
@@ -231,7 +321,7 @@ function gameScreen() {
     const box = h('textarea', { class: 'field', id: 'answer', maxlength: screen.max, placeholder: screen.placeholder || '',
       'aria-label': 'Your answer', enterkeyhint: 'send' });
     box.value = store.get(draftKey(key)) || '';
-    const button = h('button', { class: 'send' }, screen.button || 'SEND');
+    const button = h('button', { class: 'send', 'data-auto': screen.auto ? '1' : null }, screen.button || 'SEND');
     const refresh = () => {
       count.textContent = `${box.value.length} / ${screen.max}`;
       button.disabled = !box.value.trim();
@@ -249,6 +339,7 @@ function gameScreen() {
     if (screen.note) parts.push(h('div', { class: 'p-note' }, screen.note));
     return parts;
   }
+  if (screen.type === 'draw') return [...parts, ...drawScreen(screen)];
   if (screen.type === 'slider') {
     const key = screen.key;
     if ((sentKeys[key] && Date.now() - sentKeys[key] < 1500) || (pending && pending.data.key === key)) {
@@ -341,6 +432,11 @@ function render(force) {
 }
 
 function tickTimer() {
+  // Drawings and long answers send themselves just before time runs out.
+  if (timerEnds !== null && timerEnds - performance.now() < 1500 && !pending && state && autoSent !== state.sid) {
+    const ready = document.querySelector('[data-auto]');
+    if (ready && !ready.disabled) { autoSent = state.sid; ready.click(); return; }
+  }
   const el = document.getElementById('ptime');
   if (!el) return;
   el.textContent = timerEnds === null ? '' : clock((timerEnds - performance.now()) / 1000) + ' left';

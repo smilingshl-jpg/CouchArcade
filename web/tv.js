@@ -213,6 +213,18 @@ function helpPanel() {
         h('button', { class: 'start', style: { fontSize: '18px', padding: '10px 24px' }, onclick: () => { help = false; render(); } }, 'CLOSE'))));
 }
 
+// Bats to count, one per box of a hidden grid so that none overlap.
+function swarm(count, seed) {
+  let n = seed * 7919 + 17;
+  const random = () => { n = (n * 1103515245 + 12345) % 2147483648; return n / 2147483648; };
+  const boxes = Array.from({ length: 24 }, (_, i) => [random(), i]).sort((a, b) => a[0] - b[0]).slice(0, count);
+  return h('div', { class: 'swarm' }, boxes.map(([, i]) => {
+    const size = 34 + random() * 22;
+    return h('div', { class: 'bat', style: { width: size + 'px', left: (i % 8) * 12.2 + 1 + random() * 5 + '%',
+      top: Math.floor(i / 8) * 32 + 4 + random() * 12 + '%', animationDelay: -random() * 3 + 's' } });
+  }));
+}
+
 function slideScreen() {
   const s = state.slide;
   const fresh = s.id !== lastSlide;
@@ -223,10 +235,11 @@ function slideScreen() {
     class: 'cards' + (s.compact ? ' compact' : '') + (cols >= 5 ? ' tight' : ''),
     style: { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` },
   }, cards.map((c, i) => h('div', {
-    class: 'pcard' + (c.dim ? ' dim' : '') + (c.face ? ' person' : ''), vars: { '--i': i },
+    class: 'pcard' + (c.dim ? ' dim' : '') + (c.face ? ' person' : '') + (c.img ? ' picture' : ''), vars: { '--i': i },
     style: { borderColor: c.ring || '' },
   },
     c.face ? face({ name: c.text, color: c.face }) : null,
+    c.img ? art(c.img, 'art') : null,
     c.label ? h('div', { class: 'lab', style: { color: c.color || '' } }, c.label) : null,
     h('div', { class: 'txt' }, c.text || ''),
     c.sub ? h('div', { class: 'sub2' }, c.sub) : null)));
@@ -249,6 +262,8 @@ function slideScreen() {
       s.body ? h('div', { class: 'body' },
         s.bodyLabel ? h('div', { class: 'body-label' }, s.bodyLabel) : null,
         h('div', { class: 'body-text' }, s.body)) : null,
+      s.img ? art(s.img, 'art big') : null,
+      s.swarm ? swarm(s.swarm, s.id) : null,
       s.meter ? meter(s.meter) : null,
       cards.length ? grid : null)),
     h('div', { class: 'foot' },

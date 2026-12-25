@@ -7,6 +7,7 @@ slide when the timer runs out or everyone who has to act is done.
 
 import json
 
+from ..drawing import COLORS, WIDTHS, clean_drawing
 from ..store import resource_dir
 
 AMBER, TEAL, PINK, MUTED = "#ffbd4a", "#5ad1c4", "#f28ab2", "#b8b2c8"
@@ -41,11 +42,13 @@ def info(title, text="", label=""):
 
 
 def text_box(key, prompt, title="", label="", placeholder="", max_len=80, button="SEND", note="",
-             problem="", meter=None):
-    """problem: why the last answer was not taken. meter: a scale to draw above the box."""
+             problem="", meter=None, auto=False):
+    """problem: why the last answer was not taken. meter: a scale to draw above the box.
+
+    auto: the phone sends what is typed by itself just before time runs out."""
     return {"type": "text", "key": key, "title": title, "text": prompt, "label": label,
             "placeholder": placeholder, "max": max_len, "button": button, "note": note,
-            "problem": problem, "meter": meter}
+            "problem": problem, "meter": meter, "auto": auto}
 
 
 def choice(options, title="", text="", label="", picked=None, note="", done="Vote locked in.",
@@ -74,6 +77,29 @@ def slider(key, title, text="", label="", left="0%", right="100%", button="LOCK 
     """A dial from 0 to 100. live: the phone also reports while the finger is still moving."""
     return {"type": "slider", "key": key, "title": title, "text": text, "label": label, "left": left,
             "right": right, "button": button, "unit": unit, "live": live, "note": note}
+
+
+def draw_pad(key, prompt, title="Draw this", label="", button="SEND DRAWING", note=""):
+    """A pad to draw on. The phone sends the drawing by itself just before time runs out."""
+    return {"type": "draw", "key": key, "title": title, "text": prompt, "label": label, "button": button, "note": note,
+            "colors": COLORS, "widths": WIDTHS}
+
+
+def drawing_value(data, key):
+    """The drawing in an action from draw_pad(key), or None if it is something else."""
+    return clean_drawing(data.get("value")) if data.get("kind") == "draw" and data.get("key") == key else None
+
+
+def text_value(data, key, max_len):
+    """The typed text in an action from text_box(key), or ""."""
+    return clean_text(data.get("value"), max_len) if data.get("kind") == "text" and data.get("key") == key else ""
+
+
+def picked(data, options):
+    """Which of these ids was tapped, or None. For choice screens without a key."""
+    if data.get("kind") != "pick":
+        return None
+    return next((option for option in options if str(option) == data.get("value")), None)
 
 
 def slider_value(data, key, kind="slide"):
@@ -170,11 +196,14 @@ class Game:
         """1-based place; players on the same score share a place."""
         return 1 + sum(1 for other in self.players if self.scores[other] > self.scores[pid])
 
+    def amount(self, score):
+        return f"{score:,} pts"
+
     def score_cards(self):
         cards = []
         for pid in self.ranking():
             place = self.place_of(pid)
-            card = {"label": PLACES[place - 1], "text": self.pname(pid), "sub": f"{self.scores[pid]:,} pts",
+            card = {"label": PLACES[place - 1], "text": self.pname(pid), "sub": self.amount(self.scores[pid]),
                     "color": self.pcolor(pid)}
             if place == 1 and self.scores[pid] > 0:
                 card["ring"] = AMBER
@@ -194,6 +223,11 @@ class Game:
                           "dim": state == "Away"})
         return cards
 
+    def cols(self):
+        """Columns for one face card per player."""
+        count = len(self.players)
+        return count if count <= 3 else 4 if count in (4, 7, 8) else 3 if count <= 6 else 5 if count <= 10 else 6
+
     def grid(self, count):
         """How many columns suit this many cards."""
         if count <= 6:
@@ -203,7 +237,7 @@ class Game:
     def your_score(self, player):
         if player.id not in self.scores:
             return info("Scores", "You are in the audience. Your votes still count.")
-        return info(f"{self.scores[player.id]:,} points", f"You are {PLACES[self.place_of(player.id) - 1]}.", "SCORES")
+        return info(self.amount(self.scores[player.id]), f"You are {PLACES[self.place_of(player.id) - 1]}.", "SCORES")
 
     # ---- games where players take turns ----
     def turns(self, rounds=1, most=None):
@@ -285,7 +319,7 @@ class Game:
                 return self.what_next(title)
             if player.id in self.scores:
                 return info(title.title(), f"You finished {PLACES[self.place_of(player.id) - 1]} with "
-                                           f"{self.scores[player.id]:,} points.", "GAME OVER")
+                                           f"{self.amount(self.scores[player.id])}.", "GAME OVER")
             return info(title.title(), "Thanks for voting.", "GAME OVER")
 
         yield Slide(

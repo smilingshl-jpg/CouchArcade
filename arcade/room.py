@@ -7,6 +7,7 @@ import threading
 import time
 from collections import deque
 
+from . import drawing
 from .games import GAMES, GAME_ORDER
 from .games.base import choice, clean_text, wait
 
@@ -71,6 +72,7 @@ class Room:
         self.end_in = None
         self.paused = False
         self.waiting = False
+        self.drawings = {}                # unguessable id -> SVG image, for this game only
         self.used = {}                    # game id -> content already used this session
 
         self.last_tick = clock()
@@ -120,6 +122,17 @@ class Room:
         picked = self.rng.sample(fresh, count)
         used.update(picked)
         return [items[i] for i in picked]
+
+    def add_drawing(self, strokes):
+        """Keep a drawing for this game. Returns the address the screens load it from."""
+        key = secrets.token_urlsafe(12)
+        self.drawings[key] = drawing.svg(strokes)
+        return f"/drawing/{key}.svg"
+
+    def give_time(self, seconds):
+        """Make sure at least this much time is left on the clock."""
+        if self.remaining is not None and self.remaining < seconds * self.speed:
+            self.remaining = seconds * self.speed
 
     def set_hosts(self, addresses, port):
         """Called at start and every few seconds, in case the PC's address changes."""
@@ -290,6 +303,7 @@ class Room:
                 return f"{cls.name} needs at least {cls.min_players} players."
         if len(players) < cls.min_players:
             return f"{cls.name} needs at least {cls.min_players} players."
+        self.drawings = {}
         try:
             self.game = cls(self, players, watchers, self.rng, progress)
             self.flow = self.game.flow()

@@ -47,8 +47,9 @@ Press **Phone can't connect?** next to the QR code. In short:
 | Room Poll | 4 to 16 | Guess what percent of the room said yes |
 | Same Wave | 3 to 16 | Give a clue for a hidden spot on a scale |
 | Werewolf | 6 to 16 | Secret roles: wolves strike at night, the village votes by day |
+| Traitor Ship | 4 to 10 | Traitors get a slightly different question. Spot them |
 
-Coming later: Traitor Ship, Deadly Quiz, Sketch Chain, Art Auction.
+Coming later: Deadly Quiz, Sketch Chain, Art Auction.
 
 Each Fake Facts entry in `content/fake_facts.json` names the Wikipedia article it came
 from and the words in that article that back it up.

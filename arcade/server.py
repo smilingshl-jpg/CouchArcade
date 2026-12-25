@@ -13,6 +13,7 @@ from .store import resource_dir
 log = logging.getLogger("arcade")
 
 MAX_BODY = 8 * 1024
+MAX_ACTION = 64 * 1024          # a full drawing is about half of this
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
          ".css": "text/css; charset=utf-8", ".woff2": "font/woff2", ".svg": "image/svg+xml",
          ".png": "image/png", ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8"}
@@ -50,12 +51,12 @@ class Handler(BaseHTTPRequestHandler):
     def from_this_pc(self):
         return self.client_address[0] in LOOPBACK
 
-    def read_json(self):
+    def read_json(self, limit=MAX_BODY):
         try:
             length = int(self.headers.get("Content-Length", "0"))
         except ValueError:
             return None
-        if length <= 0 or length > MAX_BODY:
+        if length <= 0 or length > limit:
             return None
         try:
             data = json.loads(self.rfile.read(length).decode("utf-8"))
@@ -92,6 +93,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_file(url.path[len("/static/"):])
         if url.path == "/api/ping":
             return self.send_json({"app": "couch-arcade", "version": __version__})
+        if url.path.startswith("/drawing/") and url.path.endswith(".svg"):
+            image = room.drawings.get(url.path[len("/drawing/"):-len(".svg")])
+            if image is None:
+                return self.send_json({"error": "not found"}, 404)
+            return self.send_bytes(200, image, "image/svg+xml", "private, max-age=3600")
         if url.path == "/qr.svg":
             return self.send_bytes(200, netinfo.qr_svg(f"http://{room.join}/"), "image/svg+xml")
         if url.path == "/api/state":
@@ -114,7 +120,7 @@ class Handler(BaseHTTPRequestHandler):
         # A custom header that a web page on another site cannot send without permission.
         if self.headers.get("X-Arcade") != "1":
             return self.send_json({"error": "bad request"}, 400)
-        data = self.read_json()
+        data = self.read_json(MAX_ACTION if url.path == "/api/action" else MAX_BODY)
         if data is None:
             return self.send_json({"error": "bad request"}, 400)
         if url.path == "/api/join":

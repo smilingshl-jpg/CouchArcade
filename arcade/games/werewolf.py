@@ -1,6 +1,7 @@
 """Werewolf: secret roles, nights and days. The PC is the narrator, so nobody sits out."""
 
-from .base import AMBER, PINK, TEAL, Game, Slide, choice, peek, plural, wait, with_peek
+from .base import AMBER, PINK, TEAL, Slide, choice, peek, plural, wait, with_peek
+from .secret import SecretGame
 
 WOLF, SEER, DOCTOR, VILLAGER = "wolf", "seer", "doctor", "villager"
 ROLE_NAME = {WOLF: "Werewolf", SEER: "Seer", DOCTOR: "Doctor", VILLAGER: "Villager"}
@@ -27,7 +28,7 @@ def most_votes(votes):
     return leaders[0] if len(leaders) == 1 else None
 
 
-class Werewolf(Game):
+class Werewolf(SecretGame):
     id = "werewolf"
     name = "Werewolf"
     mono = "WF"
@@ -43,12 +44,11 @@ class Werewolf(Game):
     rest = "watch"
     minutes = 20
     wave = 2
+    role_name = ROLE_NAME
 
     def __init__(self, *args, **kw):
         super().__init__(*args, **kw)
         saved = self.progress
-        self.roles = {int(pid): role for pid, role in saved.get("roles", {}).items()}
-        self.alive = list(saved.get("alive", self.players))
         self.night = int(saved.get("night", 1))
         self.phase = saved.get("phase", "roles")
         self.last_save = saved.get("last_save")                         # who the doctor protected last night
@@ -58,16 +58,12 @@ class Werewolf(Game):
 
     def save(self, phase):
         self.phase = phase
-        self.checkpoint(roles={str(pid): role for pid, role in self.roles.items()}, alive=list(self.alive),
-                        night=self.night, phase=phase, last_save=self.last_save, checks=list(self.checks),
+        self.save_sides(night=self.night, phase=phase, last_save=self.last_save, checks=list(self.checks),
                         news=self.news, noses={str(pid): list(row) for pid, row in self.noses.items()})
 
     # ---- who is who ----
-    def living(self):
-        return [pid for pid in self.alive if pid in self.room.players]      # removed from the room counts as out
-
     def pack(self):
-        return [pid for pid in self.living() if self.roles[pid] == WOLF]
+        return self.on_side(WOLF)
 
     def winner(self):
         """The side that has won, or None while the game is still open."""
@@ -97,34 +93,6 @@ class Werewolf(Game):
             hint = "No special power. Watch, listen and vote."
         return peek(ROLE_NAME[role].upper(), f"{hint} {extra}".strip(), "YOUR ROLE", ROLE_COLOR[role])
 
-    def out_screen(self, tag, title="You're out"):
-        """People who are out may know everything. They are asked to keep it to themselves."""
-        roles = ", ".join(f"{self.pname(pid)}: {ROLE_NAME[self.roles[pid]]}" for pid in self.players)
-        return with_peek(wait(title, "Keep a straight face and don't give anything away.", tag),
-                         peek("WHO IS WHO", roles + ".", "ONLY FOR YOU", AMBER))
-
-    def screen_for(self, player, tag, living):
-        """living(pid) makes the screen for someone still in the game."""
-        if player.id not in self.roles:
-            return wait("Look at the TV", "You are watching this one. You play in the next game.", tag)
-        if player.id not in self.living():
-            return self.out_screen(tag)
-        return living(player.id)
-
-    def faces(self, note, ring=None):
-        """One card per player. note(pid) is the small line under a living player's name."""
-        cards, living = [], self.living()
-        for pid in self.players:
-            here = pid in living
-            cards.append({"face": self.pcolor(pid), "text": self.pname(pid), "dim": not here,
-                          "sub": note(pid) if here else f"Out · {ROLE_NAME[self.roles[pid]]}",
-                          "ring": (ring or {}).get(pid, "")})
-        return cards
-
-    def cols(self):
-        count = len(self.players)
-        return 3 if count <= 6 else 4 if count <= 8 else 5 if count <= 10 else 6
-
     # ---- the game ----
     def flow(self):
         if self.phase == "roles":
@@ -132,7 +100,8 @@ class Werewolf(Game):
                 yield self.how_to_play()
                 self.deal()
                 self.save("roles")
-            yield self.roles_slide()
+            wolves = plural(len(self.pack()), "werewolf").replace("werewolfs", "werewolves")
+            yield self.look_slide("SECRET ROLES", f"{wolves}, one seer, one doctor. Everyone else is a villager.", "night", MOON)
             self.save("night")
         while not self.winner():
             if self.phase == "night":
@@ -142,29 +111,6 @@ class Werewolf(Game):
                 break
             yield from self.play_day()
         yield self.ending()
-
-    def roles_slide(self):
-        tag = "SECRET ROLES"
-
-        def living(pid):
-            if pid in slide.done:
-                screen = wait("Keep it secret", "Waiting for the others to look. You can peek again any time.", tag)
-            else:
-                screen = choice([("ok", "GOT IT")], title="Tap the card to see your role", label=tag, done="",
-                                text="Hold your phone so nobody else can see it.")
-            return with_peek(screen, self.role_card(pid))
-
-        def action(player, data):
-            if player.id in self.living() and data.get("kind") == "pick":
-                slide.done.add(player.id)
-
-        wolves = plural(len(self.pack()), "werewolf").replace("werewolfs", "werewolves")
-        slide = Slide(lambda: {"tag": tag, "title": "LOOK AT YOUR PHONE", "mood": "night", "color": MOON,
-                               "body": f"{wolves}, one seer, one doctor. Everyone else is a villager.",
-                               "cards": self.faces(lambda pid: "Ready" if pid in slide.done else "Looking..."),
-                               "cols": self.cols(), "footer": "Hold your phone close. Nobody else may see your role."},
-                      seconds=40, phone=lambda p: self.screen_for(p, tag, living), on_action=action, need=self.living())
-        return slide
 
     # ---- night ----
     def night_targets(self, pid):
@@ -372,10 +318,6 @@ class Werewolf(Game):
     def ending(self):
         village = self.winner() != "wolves"
         winners = [pid for pid in self.players if (self.roles[pid] == WOLF) != village]
-        living = self.living()
-        cards = [{"face": self.pcolor(pid), "text": self.pname(pid), "dim": pid not in living,
-                  "sub": ROLE_NAME[self.roles[pid]] + ("" if pid in living else " · out"),
-                  "ring": AMBER if pid in winners else ""} for pid in self.players]
         best = max(self.noses.items(), key=lambda kv: (kv[1][0], -kv[1][1]), default=None)
         footer = ""
         if best and best[1][0]:
@@ -386,5 +328,5 @@ class Werewolf(Game):
             "THE VILLAGE WINS" if village else "THE WEREWOLVES WIN" if many else "THE WEREWOLF WINS",
             ("Every werewolf is out. " if village else "There was no one left to stop them. ")
             + ("The werewolves were " if many else "The werewolf was ") + self.names(wolves) + ".",
-            winners, cards, self.cols(), color=TEAL if village else "#ff7a8a", mood="" if village else "night", footer=footer,
+            winners, self.final_faces(winners), self.cols(), color=TEAL if village else "#ff7a8a", mood="" if village else "night", footer=footer,
             text=lambda pid: f"You were {'the' if self.roles[pid] in (SEER, DOCTOR) else 'a'} {ROLE_NAME[self.roles[pid]].lower()}.")

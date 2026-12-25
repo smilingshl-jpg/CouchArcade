@@ -35,6 +35,14 @@ async function postJSON(path, body) {
   return { status: reply.status, data };
 }
 
+// Drawings keep their picture on the page between redraws, so they never blink.
+const arts = new Map();
+function art(src, cls) {
+  const key = cls + src;
+  if (!arts.has(key)) arts.set(key, h('img', { class: cls, src, alt: 'A drawing' }));
+  return arts.get(key);
+}
+
 // A scale from left to right: a coloured zone, a fill, and a round marker per person.
 // Used on the TV and, for the clue-giver, on the phone.
 function meter(m) {
