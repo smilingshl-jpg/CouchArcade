@@ -235,7 +235,7 @@ function slideScreen() {
     class: 'cards' + (s.compact ? ' compact' : '') + (cols >= 5 ? ' tight' : ''),
     style: { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` },
   }, cards.map((c, i) => h('div', {
-    class: 'pcard' + (c.dim ? ' dim' : '') + (c.face ? ' person' : '') + (c.img ? ' picture' : ''), vars: { '--i': i },
+    class: 'pcard' + (c.dim ? ' dim' : '') + (c.face ? ' person' : '') + (c.img ? ' picture' : '') + (c.glyph ? ' glyph' : ''), vars: { '--i': i },
     style: { borderColor: c.ring || '' },
   },
     c.face ? face({ name: c.text, color: c.face }) : null,

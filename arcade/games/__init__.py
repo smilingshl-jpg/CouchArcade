@@ -3,6 +3,7 @@
 from .base import Game
 from .caption_battle import CaptionBattle
 from .charades import Charades
+from .deadly_quiz import DeadlyQuiz
 from .fake_facts import FakeFacts
 from .odd_one_out import OddOneOut
 from .room_poll import RoomPoll
@@ -30,8 +31,7 @@ _ALL = [
     SameWave,
     Werewolf,
     TraitorShip,
-    coming_soon("deadly_quiz", "Deadly Quiz", "DQ", "#ff7a8a", "3–8 players",
-                "Trivia with a spooky host. Get it wrong and play a minigame to survive.", 2),
+    DeadlyQuiz,
     coming_soon("sketch_chain", "Sketch Chain", "SC", "#ffd166", "4–10 players",
                 "Write a silly sentence, the next person draws it, the next describes the drawing.", 2, 4, 10),
     coming_soon("art_auction", "Art Auction", "AA", "#ffa3d1", "3–8 players",

@@ -130,6 +130,9 @@ body.tv { overflow: hidden; cursor: default; }
 @keyframes flap { from { transform: translateY(-5px) scaleY(1); } to { transform: translateY(5px) scaleY(.7); } }
 .slide.space { --panel: #17233c; --line: #2b3b5e; background: #0a1120 radial-gradient(circle at 12% 22%, #fff8 0 1px, transparent 2px)
   0 0 / 170px 150px; }
+.pcard.glyph { align-items: center; }
+.pcard.glyph .txt { font-size: 60px; line-height: 1.1; color: var(--amber); }
+.slide.haunt { background: #160d16; --panel: #2a1826; --line: #48293f; }
 .slide.night { background: #0d0b18; --panel: #181530; --line: #2f2a4c; }
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 40px; }
 .foot-text { font-size: 16px; color: var(--muted); }
