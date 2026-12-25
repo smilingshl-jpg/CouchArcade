@@ -5,20 +5,52 @@ phone's browser. Nothing to install on phones.
 
 ## Play
 
-1. Run `dist\CouchArcade.exe` on the PC. The TV screen opens full screen.
-2. The first time, Windows asks to allow it through the firewall. Say yes (Private networks).
+1. Run `dist\CouchArcade.exe` on the PC. The TV screen opens full screen in its own window.
+2. The first time, Windows may ask about the firewall. Tick **both** boxes (Private and
+   Public) and press Allow. Many home Wi-Fi networks are set to Public in Windows, so
+   ticking only Private can keep phones out.
 3. Pick a game and press PLAY. A QR code appears.
 4. Everyone scans the QR code with their phone camera (phones must be on the same Wi-Fi
    as the PC) and types a name.
 5. Press START on the PC, or on the first phone that joined.
 
-On the PC during a game: **Space** skips a slide, **P** pauses. The Quit button on the
-game list closes the program.
+Keys on the PC during a game: **Space** skips a slide, **P** pauses, **M** turns the
+countdown beeps off. **Desktop icon** on the game list puts a shortcut on the desktop.
+**Quit** closes the program. The PC will not go to sleep while the program is open.
+
+## Moving it to another PC
+
+Copy `CouchArcade.exe`. It is one file and needs nothing installed (Windows 10 or 11).
+Windows may show a blue "unknown publisher" box, because the exe is not signed.
+
+## A phone can't connect?
+
+Press **Phone can't connect?** next to the QR code. In short:
+
+- The phone must be on the same Wi-Fi. Not mobile data, and not a guest network.
+- Type the address shown under the QR code into the phone's browser.
+- If someone pressed Cancel on the Windows firewall question, press **Let phones through
+  the firewall** and say Yes. It only lets in devices on your own network, only for this
+  program.
+- No Wi-Fi? Turn on Mobile hotspot in the Windows settings and connect the phones to it.
 
 ## Games
 
-Ready now: **Caption Battle** (3 to 8 players, extra people vote as audience).
-The other tiles say "Coming soon".
+| Game | Players | What you do |
+|---|---|---|
+| Caption Battle | 3 to 8, others vote | Write funny answers, two go head to head |
+| Charades | 3 to 16 | Act out the word on your phone, everyone shouts |
+| Fake Facts | 3 to 8, others guess | Write a fake answer, find the true one |
+| Who Said It? | 3 to 10 | Guess which friend wrote each answer |
+| Odd One Out | 4 to 10 | Everyone knows the word except one faker |
+| Split the Room | 3 to 16 | Finish a "would you...?" that splits the vote |
+| Room Poll | 4 to 16 | Guess what percent of the room said yes |
+| Same Wave | 3 to 16 | Give a clue for a hidden spot on a scale |
+
+Coming later: Werewolf, Traitor Ship, Deadly Quiz, Sketch Chain, Art Auction.
+
+Each Fake Facts entry in `content/fake_facts.json` names the Wikipedia article it came
+from and the words in that article that back it up.
 
 ## If a phone drops out
 
@@ -40,7 +72,7 @@ The other tiles say "Coming soon".
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python run.py                      # run from source
-.venv\Scripts\python -m unittest discover -s tests -t .
+powershell -ExecutionPolicy Bypass -File tools\test.ps1      # all tests, side by side
 powershell -ExecutionPolicy Bypass -File tools\build.ps1     # tests, then builds the exe
 ```
 
@@ -48,7 +80,7 @@ Test without real phones (pretend phones join and play):
 
 ```
 .venv\Scripts\python run.py --port 8195 --no-open --stay --speed 0.05 --home some\temp\folder
-.venv\Scripts\python tools\fake_players.py --url http://127.0.0.1:8195 --count 8 --start --flaky
+.venv\Scripts\python tools\fake_players.py --url http://127.0.0.1:8195 --game same_wave --count 8 --start --flaky
 ```
 
 How it is built: `arcade/server.py` (web server), `arcade/room.py` (players, timers,
