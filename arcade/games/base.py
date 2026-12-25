@@ -247,7 +247,7 @@ class Game:
         elif len(names) == 1:
             title, body = f"{names[0].upper()} WINS", f"+1 win for {names[0]} on the Most Wins board"
         else:
-            title = " AND ".join(n.upper() for n in names) + " TIE"
+            title = " AND ".join(n.upper() for n in names) + " TIE" if len(names) == 2 else f"{len(names)}-WAY TIE"
             body = "+1 win each on the Most Wins board"
 
         def phone(player):

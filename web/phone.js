@@ -279,7 +279,7 @@ function gameScreen() {
     if (screen.title) parts.push(h('h2', { class: 'p-title' }, screen.title));
     if (screen.big) parts.push(h('div', { class: 'p-word' + (locked ? ' gone' : '') }, screen.big));
     if (screen.text) parts.push(h('div', { class: 'p-plain' }, screen.text));
-    parts.push(h('div', { class: 'opts' + (screen.cols === 2 ? ' two' : '') }, screen.options.map((option) => h('button', {
+    parts.push(h('div', { class: 'opts' + (screen.cols === 2 ? ' two' : '') + (screen.options.length > 10 ? ' many' : '') }, screen.options.map((option) => h('button', {
       class: 'opt' + (single && !counted ? ' main' : '') + (picked === option.id ? ' on' : ''),
       'aria-pressed': picked === option.id ? 'true' : 'false', disabled: locked,
       onclick: () => pick(option.id),

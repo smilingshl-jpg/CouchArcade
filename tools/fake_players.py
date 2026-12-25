@@ -5,6 +5,7 @@ Used for testing without real phones:
     python tools/fake_players.py --count 5              join 5 pretend players and play
     python tools/fake_players.py --count 8 --flaky      same, but phones keep dropping out
     python tools/fake_players.py --count 3 --start      also press Start (from the first phone)
+    python tools/fake_players.py --game charades --start     pick the game first (only works on the PC itself)
 
 Each pretend phone talks to the server exactly like the real phone page does.
 """
@@ -20,7 +21,8 @@ import urllib.request
 NAMES = ["Maya", "Alex", "Jordan", "Priya", "Leo", "Ana", "Sam", "Kai", "Noor", "Ben", "Zoe", "Omar",
          "Ivy", "Raj", "Tess", "Finn"]
 JOKES = ["A very confident pigeon", "Tuesday", "My uncle's sandals", "Soup, but angry", "Free hugs",
-         "It was the cat", "Seventeen spoons", "Not again", "Ask the goat", "Mostly glitter"]
+         "It was the cat", "Seventeen spoons", "Not again", "Ask the goat", "Mostly glitter",
+         "Sparkly", "Round", "Loud", "Grandma", "Crunchy", "Wobbly", "Friday", "Noodles"]
 
 
 def request(base, path, body=None):
@@ -43,7 +45,9 @@ class Phone(threading.Thread):
         self.drops = 0
         self.rng = random.Random(name)
 
-    def act(self, data):
+    def act(self, data, sid=None):
+        if sid:
+            data["sid"] = sid
         action = {"id": f"{self.name}-{self.sent}-{self.rng.random()}", "token": self.token, "data": data}
         self.sent += 1
         tries = 2 if self.flaky and self.rng.random() < 0.3 else 1     # sometimes send it twice, like a retry
@@ -72,7 +76,12 @@ class Phone(threading.Thread):
                 continue
             time.sleep(self.rng.uniform(0.05, 0.4))
             if screen.get("type") == "text":
-                self.act({"kind": "text", "key": screen["key"], "value": self.rng.choice(JOKES)})
+                self.act({"kind": "text", "key": screen["key"], "value": self.rng.choice(JOKES)}, state.get("sid"))
+            elif screen.get("type") == "slider":
+                value = self.rng.randint(0, 100)
+                if screen.get("live"):
+                    self.act({"kind": "drag", "key": screen["key"], "value": value // 2}, state.get("sid"))
+                self.act({"kind": "slide", "key": screen["key"], "value": value}, state.get("sid"))
             elif screen.get("type") == "choice" and not screen.get("picked"):
                 options = screen["options"]
                 ids = [o["id"] for o in options]
@@ -82,7 +91,7 @@ class Phone(threading.Thread):
                 elif "again" in ids:
                     self.stop.set()                                      # the game is over
                 else:
-                    self.act({"kind": "pick", "value": self.rng.choice(ids)})
+                    self.act({"kind": "pick", "key": screen.get("key"), "value": self.rng.choice(ids)}, state.get("sid"))
 
 
 def main():
@@ -91,9 +100,15 @@ def main():
     parser.add_argument("--count", type=int, default=4)
     parser.add_argument("--flaky", action="store_true", help="phones drop out and send things twice")
     parser.add_argument("--start", action="store_true", help="whichever phone is in charge presses Start")
+    parser.add_argument("--game", help="pick this game first, for example same_wave")
     parser.add_argument("--minutes", type=float, default=30)
     args = parser.parse_args()
 
+    if args.game:
+        for body in ({"cmd": "select", "game": args.game}, {"cmd": "lobby"}):
+            status, reply = request(args.url, "/api/host", body)
+            if status != 200 or reply.get("error"):
+                raise SystemExit(f"could not pick {args.game}: {status} {reply}")
     stop = threading.Event()
     phones = [Phone(args.url, NAMES[i % len(NAMES)] + ("" if i < len(NAMES) else str(i)), args.flaky,
                     args.start, stop) for i in range(args.count)]

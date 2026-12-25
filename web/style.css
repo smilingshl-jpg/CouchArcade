@@ -94,6 +94,10 @@ body.tv { overflow: hidden; cursor: default; }
 .start[disabled] { background: var(--line); color: var(--soft); cursor: default; }
 
 .slide { padding: 38px 52px 30px; gap: 20px; }
+.mid { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+.fit { display: flex; flex-direction: column; gap: 18px; }
+.fit.measuring * { overflow-wrap: normal !important; animation: none !important; }
+.m-ends span { display: block; }
 .slide-head { display: flex; justify-content: space-between; align-items: center; min-height: 62px; gap: 20px; }
 .tag { font-size: 16px; font-weight: 700; letter-spacing: 1.5px; color: var(--muted); }
 .title { font-size: 38px; line-height: 1.1; margin-top: 6px; }
@@ -188,7 +192,9 @@ textarea.field { height: 130px; resize: none; }
 .p-word { border-radius: 18px; background: var(--amber); color: var(--bg); font-family: "Bungee", sans-serif; font-size: 34px;
   line-height: 1.15; text-align: center; padding: 26px 14px; overflow-wrap: anywhere; }
 .p-word.gone { opacity: .35; }
-.extras { display: flex; gap: 10px; }
+.opts.many { gap: 8px; }
+.opts.many .opt { padding: 11px 6px; font-size: 16px; }
+.extras { display: flex; gap: 10px; position: sticky; bottom: 0; background: var(--bg); padding: 8px 0 10px; }
 .quiet { flex: 1; border-radius: 14px; background: var(--line); font-size: 16px; font-weight: 700; padding: 15px 0; text-align: center; }
 .problem { color: var(--red); font-size: 16px; font-weight: 700; line-height: 1.4; }
 .phone .m-ends { font-size: 15px; margin-top: 4px; }

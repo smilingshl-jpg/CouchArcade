@@ -177,6 +177,26 @@ function lobby() {
           h('button', { class: 'start', disabled: !state.lobby.can_start, onclick: () => host('start') }, 'START')))));
 }
 
+// Make the middle of a slide as big as the TV allows, so it can be read from the couch.
+// The size is picked when a slide starts and only ever shrinks while it is up, so nothing jumps around.
+const SIZES = [2, 1.8, 1.65, 1.5, 1.4, 1.3, 1.2, 1.1, 1];
+let fitted = { id: null, size: 0 };
+function fitSlide() {
+  const box = stage.querySelector('.fit');
+  if (!box) return;
+  const id = box.dataset.slide;
+  if (fitted.id !== id) fitted = { id, size: SIZES[0] };
+  const room = box.parentNode.getBoundingClientRect().height + 1;
+  box.classList.add('measuring');           // long words must not be broken to make them fit
+  const words = [...box.querySelectorAll('.txt, .lab, .sub2, .body-text, .body-label, .m-ends span')];
+  for (const size of SIZES.filter((x) => x <= fitted.size)) {
+    fitted.size = size;
+    box.style.zoom = size;
+    if (box.getBoundingClientRect().height <= room && words.every((w) => w.scrollWidth <= w.clientWidth + 1)) break;
+  }
+  box.classList.remove('measuring');
+}
+
 function helpPanel() {
   const step = (n, title, text) => h('div', { class: 'help-step' },
     h('div', { class: 'display' }, n), h('div', {}, h('b', {}, title), h('div', {}, text)));
@@ -224,12 +244,12 @@ function slideScreen() {
         h('div', { class: 'tag' }, s.tag || ''),
         h('div', { class: 'title display', style: { color: s.color || 'var(--amber)' } }, s.title || '')),
       s.remaining != null ? h('div', { class: 'timer', id: 'timer' }, clock(s.remaining)) : null),
-    s.body ? h('div', { class: 'body' },
-      s.bodyLabel ? h('div', { class: 'body-label' }, s.bodyLabel) : null,
-      h('div', { class: 'body-text' }, s.body)) : null,
-    s.meter ? meter(s.meter) : null,
-    cards.length ? grid : null,
-    h('div', { class: 'grow' }),
+    h('div', { class: 'mid' }, h('div', { class: 'fit', 'data-slide': s.id },
+      s.body ? h('div', { class: 'body' },
+        s.bodyLabel ? h('div', { class: 'body-label' }, s.bodyLabel) : null,
+        h('div', { class: 'body-text' }, s.body)) : null,
+      s.meter ? meter(s.meter) : null,
+      cards.length ? grid : null)),
     h('div', { class: 'foot' },
       h('div', { class: 'foot-text' }, s.footer || ''),
       h('div', { class: 'host-row' }, controls)));
@@ -272,6 +292,7 @@ function render() {
       h('button', { class: 'ghost', onclick: () => host('dismiss') }, 'OK')));
   }
   stage.replaceChildren(screen, ...extras);
+  fitSlide();
   tickTimer();
 }
 
@@ -300,3 +321,6 @@ document.addEventListener('keydown', (event) => {
 });
 
 loop();
+
+// Letters are measured again each time a font finishes loading.
+document.fonts.addEventListener('loadingdone', () => { fitted.id = null; fitSlide(); });

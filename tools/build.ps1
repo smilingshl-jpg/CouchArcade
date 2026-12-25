@@ -6,7 +6,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $python = Join-Path $root ".venv\Scripts\python.exe"
 if (-not (Test-Path $python)) { throw "No .venv found. Run: python -m venv .venv ; .venv\Scripts\python -m pip install -r requirements.txt" }
 
-& $python -m unittest discover -s (Join-Path $root "tests") -t $root
+powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "test.ps1")
 if ($LASTEXITCODE -ne 0) { throw "Tests failed, not building." }
 
 & $python -m PyInstaller --noconfirm --clean --onefile --noconsole --name CouchArcade `
